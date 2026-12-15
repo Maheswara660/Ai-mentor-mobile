@@ -72,6 +72,7 @@ ios/ExportOptions.plist
 /_Ai_Mentor_repo/
 /temp/
 /temp/*
+github-issues-backlog/
 
 # Environment & secrets
 .env

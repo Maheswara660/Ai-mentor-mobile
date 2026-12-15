@@ -17,10 +17,7 @@ import '../providers/courses_provider.dart';
 import 'courses_screen.dart';
 
 class CourseDetailScreen extends ConsumerStatefulWidget {
-  const CourseDetailScreen({
-    super.key,
-    required this.courseId,
-  });
+  const CourseDetailScreen({super.key, required this.courseId});
 
   final int courseId;
 
@@ -71,14 +68,18 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
       setState(() => _isEnrolling = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Payment details were incomplete. Please contact support.'),
+          content: Text(
+            'Payment details were incomplete. Please contact support.',
+          ),
         ),
       );
       return;
     }
 
     try {
-      await ref.read(coursesRepositoryProvider).verifyRazorpayPayment(
+      await ref
+          .read(coursesRepositoryProvider)
+          .verifyRazorpayPayment(
             orderId: orderId,
             paymentId: paymentId,
             signature: signature,
@@ -120,60 +121,35 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
     final colors = context.appColors;
     return showAppBottomSheet<String>(
       context: context,
-      builder: (sheetCtx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.lg,
-          ),
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Select Payment Method',
+        subtitle: '${course.title} · ${course.displayPrice}',
+        body: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SheetTitleHeader(
-                title: 'Select Payment Method',
-                subtitle: '${course.title} · ${course.displayPrice}',
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: colors.actionBlue.withValues(alpha: 0.12),
-                  child: Icon(
-                    LucideIcons.smartphone,
-                    size: 18,
-                    color: colors.actionBlue,
-                  ),
-                ),
-                title: const Text('Pay with Razorpay'),
-                subtitle: const Text('UPI, Cards, NetBanking & Wallets'),
-                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+              Material3ActionCard(
+                icon: LucideIcons.smartphone,
+                title: 'Pay with Razorpay',
+                subtitle: 'UPI, Cards, NetBanking & Wallets',
+                accentColor: colors.actionBlue,
                 onTap: () => Navigator.pop(sheetCtx, 'razorpay'),
               ),
-              const Divider(height: 1),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: colors.brandTeal.withValues(alpha: 0.12),
-                  child: Icon(
-                    LucideIcons.creditCard,
-                    size: 18,
-                    color: colors.brandTeal,
-                  ),
-                ),
-                title: const Text('Pay with Stripe'),
-                subtitle: const Text('International cards via secure browser'),
-                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+              const SizedBox(height: AppSpacing.sm),
+              Material3ActionCard(
+                icon: LucideIcons.creditCard,
+                title: 'Pay with Stripe',
+                subtitle: 'International cards via secure browser',
+                accentColor: colors.brandTeal,
                 onTap: () => Navigator.pop(sheetCtx, 'stripe'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(sheetCtx),
-                child: const Text('Cancel'),
               ),
             ],
           ),
+        ),
+        footer: Material3SheetFooter(
+          singleActionLabel: 'Cancel',
+          onSingleAction: () => Navigator.pop(sheetCtx),
         ),
       ),
     );
@@ -218,9 +194,9 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
         ref.invalidate(myCoursesProvider);
         ref.invalidate(courseLearningDataProvider(course.id));
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enrolled successfully!')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Enrolled successfully!')));
       } on ApiException catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context)
@@ -247,8 +223,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
         if (EnvConfig.razorpayKeyId.isEmpty) {
           throw const ApiException(
             code: 'RAZORPAY_UNCONFIGURED',
-            message:
-                'Razorpay key is not configured (set RAZORPAY_KEY_ID via --dart-define).',
+            message: 'Razorpay key is not configured (set RAZORPAY_KEY_ID via --dart-define).',
           );
         }
         final order = await repo.createRazorpayOrder(
@@ -273,8 +248,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
           'description': course.title,
           'prefill': {
             if ((user?.email ?? '').isNotEmpty) 'email': user!.email,
-            if ((user?.displayName ?? '').isNotEmpty)
-              'name': user!.displayName,
+            if ((user?.displayName ?? '').isNotEmpty) 'name': user!.displayName,
           },
           'retry': {'enabled': true, 'max_count': 2},
         });
@@ -299,9 +273,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
       _activeRazorpayCourse = null;
       if (!mounted) return;
       setState(() => _isEnrolling = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
       _activeRazorpayCourse = null;
       if (!mounted) return;
@@ -313,56 +286,12 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
   }
 
   Future<void> _confirmUnenrollSheet(CourseSummary course) async {
-    final confirmed = await showAppBottomSheet<bool>(
+    final confirmed = await showMaterial3ConfirmSheet(
       context: context,
-      builder: (sheetCtx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(
-                child: SheetTitleHeader(title: 'Remove Course?'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Remove "${course.title}" from your enrolled courses?',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: context.appColors.textMuted,
-                    ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(sheetCtx, false),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: context.appColors.error,
-                      ),
-                      onPressed: () => Navigator.pop(sheetCtx, true),
-                      child: const Text('Remove'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      title: 'Remove Course?',
+      message: 'Remove "${course.title}" from your enrolled courses?',
+      confirmLabel: 'Remove',
+      icon: LucideIcons.trash2,
     );
     if (confirmed != true) return;
     try {
@@ -387,85 +316,81 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
     await showAppBottomSheet<void>(
       context: context,
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(
-                child: SheetTitleHeader(title: 'Rate this Course'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (idx) {
-                  final star = idx + 1;
-                  return IconButton(
-                    onPressed: () => setSheetState(() => rating = star),
-                    icon: Icon(
-                      LucideIcons.star,
-                      color: star <= rating
-                          ? context.appColors.warning
-                          : context.appColors.textMuted,
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: commentController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Share your thoughts',
-                  alignLabelWithHint: true,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
+        builder: (ctx, setSheetState) {
+          final colors = ctx.appColors;
+          return Material3SheetScaffold(
+            title: 'Rate this Course',
+            subtitle: 'Share your experience with fellow learners',
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(sheetCtx),
-                      child: const Text('Cancel'),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.altSurface,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (idx) {
+                        final star = idx + 1;
+                        return IconButton(
+                          onPressed: () => setSheetState(() => rating = star),
+                          icon: Icon(
+                            LucideIcons.star,
+                            color: star <= rating
+                                ? colors.warning
+                                : colors.textMuted,
+                          ),
+                        );
+                      }),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final text = commentController.text.trim();
-                        if (text.isEmpty) return;
-                        Navigator.pop(sheetCtx);
-                        try {
-                          await ref
-                              .read(coursesRepositoryProvider)
-                              .submitCourseFeedback(
-                                courseId: widget.courseId,
-                                rating: rating,
-                                comment: text,
-                              );
-                          ref.invalidate(courseFeedbackProvider(widget.courseId));
-                        } on ApiException catch (e) {
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(e.message)),
-                          );
-                        }
-                      },
-                      child: const Text('Submit Review'),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: commentController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Share your thoughts',
+                      alignLabelWithHint: true,
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
+            ),
+            footer: Material3SheetFooter(
+              cancelLabel: 'Cancel',
+              onCancel: () => Navigator.pop(sheetCtx),
+              confirmLabel: 'Submit Review',
+              onConfirm: () async {
+                final text = commentController.text.trim();
+                if (text.isEmpty) return;
+                Navigator.pop(sheetCtx);
+                try {
+                  await ref
+                      .read(coursesRepositoryProvider)
+                      .submitCourseFeedback(
+                        courseId: widget.courseId,
+                        rating: rating,
+                        comment: text,
+                      );
+                  ref.invalidate(courseFeedbackProvider(widget.courseId));
+                } on ApiException catch (e) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(e.message)));
+                }
+              },
+            ),
+          );
+        },
       ),
     );
     commentController.dispose();
@@ -486,7 +411,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
           loading: () => const SkeletonCardList(itemCount: 3, cardHeight: 120),
           error: (err, _) => ErrorRetryView(
             message: err.toString(),
-            onRetry: () => ref.invalidate(courseDetailProvider(widget.courseId)),
+            onRetry: () =>
+                ref.invalidate(courseDetailProvider(widget.courseId)),
           ),
           data: (course) {
             final canLearn = enrolled || course.isFree;
@@ -532,9 +458,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                       const SizedBox(width: 4),
                       Text(
                         '${course.rating.toStringAsFixed(1)} rating · ${course.studentsCount} learners',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colors.textMuted,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: colors.textMuted),
                       ),
                     ],
                   ),
@@ -560,14 +485,16 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                     ),
                   ] else
                     ElevatedButton.icon(
-                      onPressed: _isEnrolling ? null : () => _handleEnroll(course),
+                      onPressed: _isEnrolling
+                          ? null
+                          : () => _handleEnroll(course),
                       icon: const Icon(LucideIcons.sparkles, size: 18),
                       label: Text(
                         _isEnrolling
                             ? 'Processing...'
                             : (course.isFree
-                                ? 'Enroll for Free'
-                                : 'Enroll Now · ${course.displayPrice}'),
+                                  ? 'Enroll for Free'
+                                  : 'Enroll Now · ${course.displayPrice}'),
                       ),
                     ),
                   if (learningAsync != null) ...[
@@ -579,17 +506,22 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                     const SizedBox(height: AppSpacing.md),
                     learningAsync.when(
                       loading: () => const LinearProgressIndicator(),
-                      error: (_, _) => const Text('Syllabus unavailable offline.'),
+                      error: (_, _) =>
+                          const Text('Syllabus unavailable offline.'),
                       data: (data) => Column(
                         children: data.modules.map((module) {
                           return Card(
-                            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                            margin: const EdgeInsets.only(
+                              bottom: AppSpacing.md,
+                            ),
                             child: ExpansionTile(
                               title: Text(
                                 module.title,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
-                              subtitle: Text('${module.lessons.length} lessons'),
+                              subtitle: Text(
+                                '${module.lessons.length} lessons',
+                              ),
                               children: module.lessons.map((lesson) {
                                 return ListTile(
                                   leading: Icon(
@@ -607,8 +539,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                                       : null,
                                   onTap: enrolled
                                       ? () => context.push(
-                                            '/learning/${course.id}?lessonId=${lesson.id}',
-                                          )
+                                          '/learning/${course.id}?lessonId=${lesson.id}',
+                                        )
                                       : null,
                                 );
                               }).toList(),
@@ -629,7 +561,10 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                       if (enrolled)
                         TextButton.icon(
                           onPressed: _showFeedbackSheet,
-                          icon: const Icon(LucideIcons.messageSquarePlus, size: 16),
+                          icon: const Icon(
+                            LucideIcons.messageSquarePlus,
+                            size: 16,
+                          ),
                           label: const Text('Add Review'),
                         ),
                     ],
@@ -645,15 +580,16 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                       if (reviews.isEmpty) {
                         return Text(
                           'No reviews yet. Be the first to leave feedback.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.textMuted),
                         );
                       }
                       return Column(
                         children: reviews.map((review) {
                           return Card(
-                            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            margin: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.all(AppSpacing.md),
                               child: Column(
@@ -685,8 +621,9 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     review.comment,
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
                                   ),
                                 ],
                               ),

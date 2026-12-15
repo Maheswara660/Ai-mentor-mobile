@@ -42,21 +42,20 @@ class _AiMentorAppState extends ConsumerState<AiMentorApp> {
       unawaited(SystemNotificationService.requestPermissions());
     }
 
-    _notificationPollTimer ??= Timer.periodic(
-      const Duration(seconds: 30),
-      (_) {
-        ref.invalidate(unreadNotificationsCountProvider);
-      },
-    );
+    _notificationPollTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
+      ref.invalidate(unreadNotificationsCountProvider);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(goRouterProvider);
-    final themeMode = ref.watch(themeModeProvider);
+    final themePreference = ref.watch(themePreferenceProvider);
+    final colorPreset = ref.watch(colorPresetProvider);
     final locale = ref.watch(localeProvider);
-    final isAuthenticated =
-        ref.watch(authProvider.select((s) => s.isAuthenticated));
+    final isAuthenticated = ref.watch(
+      authProvider.select((s) => s.isAuthenticated),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncPolling(isAuthenticated);
@@ -65,9 +64,12 @@ class _AiMentorAppState extends ConsumerState<AiMentorApp> {
     return MaterialApp.router(
       title: 'AI Mentor',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
+      theme: AppTheme.light(preset: colorPreset),
+      darkTheme: AppTheme.dark(
+        preset: colorPreset,
+        amoled: themePreference.isAmoled,
+      ),
+      themeMode: themePreference.themeMode,
       locale: locale,
       supportedLocales: LocaleNotifier.supportedLanguages.keys
           .map((code) => Locale(code))

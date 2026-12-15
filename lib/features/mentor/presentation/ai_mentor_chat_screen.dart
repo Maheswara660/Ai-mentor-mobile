@@ -11,10 +11,7 @@ import '../models/mentor_models.dart';
 import '../providers/mentor_provider.dart';
 
 class AiMentorChatBody extends ConsumerStatefulWidget {
-  const AiMentorChatBody({
-    super.key,
-    this.isBottomSheet = false,
-  });
+  const AiMentorChatBody({super.key, this.isBottomSheet = false});
 
   final bool isBottomSheet;
 
@@ -131,14 +128,11 @@ class _AiMentorChatBodyState extends ConsumerState<AiMentorChatBody> {
           ),
         ),
         Container(
-          padding: EdgeInsets.fromLTRB(
+          padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.sm,
             AppSpacing.lg,
-            AppSpacing.md +
-                (widget.isBottomSheet
-                    ? ScreenInsets.keyboardHeight(context)
-                    : 0),
+            AppSpacing.md,
           ),
           decoration: BoxDecoration(
             color: colors.cardSurface,
@@ -181,8 +175,9 @@ class _AiMentorChatBodyState extends ConsumerState<AiMentorChatBody> {
                       borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                   ),
-                  onPressed:
-                      state.isSending || state.rateLimitSeconds > 0 ? null : _send,
+                  onPressed: state.isSending || state.rateLimitSeconds > 0
+                      ? null
+                      : _send,
                   child: const Icon(LucideIcons.sendHorizontal, size: 20),
                 ),
               ),
@@ -240,9 +235,7 @@ class AiMentorChatScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: const SafeArea(
-        child: AiMentorChatBody(),
-      ),
+      body: const SafeArea(child: AiMentorChatBody()),
     );
   }
 }
@@ -251,10 +244,8 @@ class AiMentorBottomSheet extends ConsumerWidget {
   const AiMentorBottomSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showAppBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => const AiMentorBottomSheet(),
     );
   }
@@ -308,9 +299,7 @@ class AiMentorBottomSheet extends ConsumerWidget {
             ),
           ),
           const Divider(),
-          const Expanded(
-            child: AiMentorChatBody(isBottomSheet: true),
-          ),
+          const Expanded(child: AiMentorChatBody(isBottomSheet: true)),
         ],
       ),
     );
@@ -318,11 +307,7 @@ class AiMentorBottomSheet extends ConsumerWidget {
 }
 
 class _ChatBubble extends StatelessWidget {
-  const _ChatBubble({
-    required this.message,
-    this.routeTarget,
-    this.onNavigate,
-  });
+  const _ChatBubble({required this.message, this.routeTarget, this.onNavigate});
 
   final ChatMessageModel message;
   final MentorRouteTarget? routeTarget;
@@ -336,8 +321,8 @@ class _ChatBubble extends StatelessWidget {
     final bubbleColor = isUser
         ? colors.actionBlue
         : (message.isError
-            ? colors.error.withValues(alpha: 0.1)
-            : colors.cardSurface);
+              ? colors.error.withValues(alpha: 0.1)
+              : colors.cardSurface);
     final textColor = isUser
         ? Colors.white
         : (message.isError ? colors.error : colors.textPrimary);
@@ -371,9 +356,8 @@ class _ChatBubble extends StatelessWidget {
             children: [
               SelectableText(
                 message.text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: textColor,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: textColor),
               ),
               if (routeTarget != null && onNavigate != null) ...[
                 const SizedBox(height: AppSpacing.sm),

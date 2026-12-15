@@ -2,7 +2,7 @@ class AppMeta {
   AppMeta._();
 
   static const String appName = 'AI Mentor';
-  static const String versionLabel = 'v0.1';
+  static const String versionLabel = 'v0.1.1';
 }
 
 class AppSpacing {
@@ -70,9 +70,7 @@ class PasswordRuleCheck {
 class ValidationRules {
   ValidationRules._();
 
-  static final RegExp _emailRegex = RegExp(
-    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-  );
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final RegExp _upperRegex = RegExp(r'[A-Z]');
   static final RegExp _lowerRegex = RegExp(r'[a-z]');
   static final RegExp _digitRegex = RegExp(r'[0-9]');

@@ -94,46 +94,11 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     });
   }
 
-  void _showPhotoPicker() {
-    showAppBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xs,
-          AppSpacing.xl,
-          AppSpacing.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SheetTitleHeader(
-              title: 'Upload Photo',
-              subtitle: 'Select a photo from Photos or take a new one',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ListTile(
-              leading: const Icon(LucideIcons.image),
-              title: const Text('Photos'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _pickAvatar(ImageSource.gallery);
-              },
-            ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(LucideIcons.camera),
-              title: const Text('Camera'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _pickAvatar(ImageSource.camera);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+  Future<void> _showPhotoPicker() async {
+    final source = await showPhotoSourcePickerSheet(context);
+    if (source != null) {
+      await _pickAvatar(source);
+    }
   }
 
   Future<void> _submit() async {
@@ -141,9 +106,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final user = ref.read(authProvider).user;
-    final needsPassword = user != null && user.isGoogleUser && !user.hasPassword;
+    final needsPassword =
+        user != null && user.isGoogleUser && !user.hasPassword;
 
-    await ref.read(authProvider.notifier).completeProfile(
+    await ref
+        .read(authProvider.notifier)
+        .completeProfile(
           bio: _bioController.text,
           firstName: _firstNameController.text,
           lastName: _lastNameController.text,
@@ -157,7 +125,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     final authState = ref.watch(authProvider);
     final user = authState.user;
     final colors = context.appColors;
-    final needsPassword = user != null && user.isGoogleUser && !user.hasPassword;
+    final needsPassword =
+        user != null && user.isGoogleUser && !user.hasPassword;
 
     return AuthScaffold(
       useUptoLogo: true,
@@ -201,11 +170,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: (!authState.isLoading && _avatarFile != null)
+                          onPressed:
+                              (!authState.isLoading && _avatarFile != null)
                               ? () => setState(() {
-                                    _avatarFile = null;
-                                    _fileError = null;
-                                  })
+                                  _avatarFile = null;
+                                  _fileError = null;
+                                })
                               : null,
                           style: OutlinedButton.styleFrom(
                             foregroundColor: colors.error,
@@ -217,7 +187,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: FilledButton.icon(
-                          onPressed: authState.isLoading ? null : _showPhotoPicker,
+                          onPressed: authState.isLoading
+                              ? null
+                              : _showPhotoPicker,
                           icon: const Icon(LucideIcons.upload, size: 16),
                           label: const Text('Upload'),
                         ),
@@ -264,8 +236,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               validator: ValidationRules.validateBio,
               decoration: const InputDecoration(
                 labelText: 'Learning bio',
-                hintText:
-                    'Share your goals, background, or skills you want to build.',
+                hintText: 'Share your goals, background, or skills you want to build.',
                 alignLabelWithHint: true,
               ),
             ),
@@ -281,8 +252,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   labelText: 'Create account password',
                   prefixIcon: const Icon(LucideIcons.lock, size: 18),
                   suffixIcon: IconButton(
-                    tooltip:
-                        _obscurePassword ? 'Show password' : 'Hide password',
+                    tooltip: _obscurePassword
+                        ? 'Show password'
+                        : 'Hide password',
                     onPressed: () {
                       setState(() => _obscurePassword = !_obscurePassword);
                     },
@@ -317,7 +289,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                         : 'Hide password',
                     onPressed: () {
                       setState(
-                        () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                        () =>
+                            _obscureConfirmPassword = !_obscureConfirmPassword,
                       );
                     },
                     icon: Icon(

@@ -4,8 +4,20 @@ Thank you for contributing to the **AI Mentor** Flutter mobile app (Android & iO
 
 ## Local Development Setup
 
-### 1. Mobile App (Flutter)
+### 1. Backend & Website (`Ai_Mentor`)
+Clone and run the companion backend API from [`akash-gupta343/Ai_Mentor`](https://github.com/akash-gupta343/Ai_Mentor):
 ```bash
+git clone https://github.com/akash-gupta343/Ai_Mentor.git
+cd Ai_Mentor/backend
+npm install
+npm start
+```
+
+### 2. Mobile App (`Ai-mentor-mobile`)
+Clone [`akash-gupta343/Ai-mentor-mobile`](https://github.com/akash-gupta343/Ai-mentor-mobile) and install dependencies:
+```bash
+git clone https://github.com/akash-gupta343/Ai-mentor-mobile.git
+cd Ai-mentor-mobile
 flutter pub get
 flutter test --no-pub
 ```
@@ -13,6 +25,11 @@ flutter test --no-pub
 Run on an Android Emulator against a local backend on port `5050`:
 ```bash
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5050
+```
+
+Run on an iOS Simulator (macOS, after `cd ios && pod install && cd ..`):
+```bash
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5050
 ```
 
 Run on a USB-connected Android device:
@@ -48,5 +65,5 @@ To produce signed Android (`.apk` / `.aab`) and iOS (`.ipa`) installer artifacts
 ## Pull Requests
 
 * Follow standard [Effective Dart](https://dart.dev/effective-dart) style and Riverpod/GoRouter conventions used in `lib/`.
-* Keep bottom sheets safe-area aware (`showAppBottomSheet` / `ScreenInsets`) and test both light & dark themes.
+* Keep bottom sheets safe-area aware (`showAppBottomSheet` / `showMaterial3PickerBottomSheet` / `ScreenInsets`) and test Light, Dark, AMOLED Black themes, and Color Presets.
 * Run `flutter test --no-pub` and attach screenshots/recordings for UI updates.

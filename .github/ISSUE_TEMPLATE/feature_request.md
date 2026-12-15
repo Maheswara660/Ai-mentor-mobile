@@ -14,7 +14,7 @@ Describe the problem this feature solves or the learning/UX improvement you want
 Explain how the feature should work in the Flutter app (screens, bottom sheets, notifications, offline cache, etc.).
 
 ## 📐 Design & Mobile UX
-Describe Material 3 / mobile layout expectations, light/dark mode considerations, and navigation flows.
+Describe Material 3 / mobile layout expectations, Light / Dark / AMOLED Black theme & Color Preset considerations, and navigation flows.
 
 ## 🔌 Backend / Integration Impact
 List any API endpoints, environment keys (`--dart-define`), or native SDK requirements if applicable.

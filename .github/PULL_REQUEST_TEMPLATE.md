@@ -15,7 +15,7 @@ Fixes # (issue number)
 Describe the checks you performed to verify your changes:
 - [ ] **Automated Tests**: Ran `flutter test --no-pub` (all tests passing)
 - [ ] **Android Build**: Verified `flutter build apk --debug` / `--release`
-- [ ] **iOS / Safe Area Check**: Verified light/dark mode, keyboard insets, and system navigation bars
+- [ ] **iOS / Safe Area Check**: Verified Light, Dark, AMOLED Black themes, Color Presets, keyboard insets, and system navigation bars
 
 ## ✅ Checklist
 - [ ] Code follows project Dart/Flutter and Riverpod conventions
