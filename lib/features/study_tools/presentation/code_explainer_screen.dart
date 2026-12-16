@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../models/study_tools_models.dart';
 import '../repositories/study_tools_repository.dart';
 
@@ -54,11 +55,9 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
     });
 
     try {
-      final result = await ref.read(studyToolsRepositoryProvider).explainCode(
-            code: code,
-            language: _language,
-            mode: _mode,
-          );
+      final result = await ref
+          .read(studyToolsRepositoryProvider)
+          .explainCode(code: code, language: _language, mode: _mode);
       if (!mounted) return;
       setState(() {
         _result = result;
@@ -78,7 +77,7 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('AI Code Explainer')),
+      appBar: AppBar(title: Text(context.l10n.codeExplainer)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -142,9 +141,7 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 _errorMessage!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
+                style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: colors.error),
               ),
             ],
@@ -157,15 +154,9 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
             if (_result != null) ...[
               const SizedBox(height: AppSpacing.xl),
               if (_result!.summary != null)
-                _ResultCard(
-                  title: 'Summary',
-                  body: _result!.summary!,
-                ),
+                _ResultCard(title: 'Summary', body: _result!.summary!),
               if (_result!.explanation != null)
-                _ResultCard(
-                  title: 'Explanation',
-                  body: _result!.explanation!,
-                ),
+                _ResultCard(title: 'Explanation', body: _result!.explanation!),
               if (_result!.lineByLine.isNotEmpty)
                 _ResultCard(
                   title: 'Step-by-Step',
@@ -200,7 +191,8 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
                                 );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                      content: Text('Copied to clipboard')),
+                                    content: Text('Copied to clipboard'),
+                                  ),
                                 );
                               },
                               icon: const Icon(LucideIcons.copy, size: 16),
@@ -227,10 +219,7 @@ class _CodeExplainerScreenState extends ConsumerState<CodeExplainerScreen> {
 }
 
 class _ResultCard extends StatelessWidget {
-  const _ResultCard({
-    required this.title,
-    required this.body,
-  });
+  const _ResultCard({required this.title, required this.body});
 
   final String title;
   final String body;

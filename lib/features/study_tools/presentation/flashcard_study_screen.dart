@@ -8,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../models/study_tools_models.dart';
 import '../repositories/study_tools_repository.dart';
 
@@ -58,7 +59,9 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
       _errorMessage = null;
     });
     try {
-      final deck = await ref.read(studyToolsRepositoryProvider).fetchFlashcards(
+      final deck = await ref
+          .read(studyToolsRepositoryProvider)
+          .fetchFlashcards(
             courseId: widget.courseId,
             lessonId: widget.lessonId,
           );
@@ -97,13 +100,14 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
       _errorMessage = null;
     });
     try {
-      final deck =
-          await ref.read(studyToolsRepositoryProvider).generateFlashcards(
-                courseId: widget.courseId,
-                lessonId: widget.lessonId,
-                transcript: transcript,
-                count: _cardCount,
-              );
+      final deck = await ref
+          .read(studyToolsRepositoryProvider)
+          .generateFlashcards(
+            courseId: widget.courseId,
+            lessonId: widget.lessonId,
+            transcript: transcript,
+            count: _cardCount,
+          );
       if (!mounted) return;
       setState(() {
         _deck = deck;
@@ -125,12 +129,13 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
     final deck = _deck;
     if (deck == null) return;
     try {
-      final updated =
-          await ref.read(studyToolsRepositoryProvider).setCardMastered(
-                deckId: deck.id,
-                cardId: card.id,
-                mastered: !card.mastered,
-              );
+      final updated = await ref
+          .read(studyToolsRepositoryProvider)
+          .setCardMastered(
+            deckId: deck.id,
+            cardId: card.id,
+            mastered: !card.mastered,
+          );
       if (!mounted) return;
       setState(() => _deck = updated);
     } on ApiException catch (e) {
@@ -146,7 +151,7 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Flashcard Study'),
+        title: Text(context.l10n.studyFlashcards),
         actions: [
           if (_deck != null)
             IconButton(
@@ -160,10 +165,10 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
         child: _isLoading
             ? const SkeletonCardList(itemCount: 2, cardHeight: 200)
             : (_errorMessage != null && _deck == null)
-                ? ErrorRetryView(message: _errorMessage!, onRetry: _loadDeck)
-                : (_deck == null || _deck!.cards.isEmpty)
-                    ? _buildGeneratorView(context, colors)
-                    : _buildStudyView(context, colors),
+            ? ErrorRetryView(message: _errorMessage!, onRetry: _loadDeck)
+            : (_deck == null || _deck!.cards.isEmpty)
+            ? _buildGeneratorView(context, colors)
+            : _buildStudyView(context, colors),
       ),
     );
   }
@@ -175,8 +180,7 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
         const EmptyStateView(
           icon: LucideIcons.layers,
           title: 'Create AI Flashcards',
-          subtitle:
-              'Turn this lesson transcript or notes into 5 to 10 active recall flashcards.',
+          subtitle: 'Turn this lesson transcript or notes into 5 to 10 active recall flashcards.',
         ),
         Text(
           'Number of cards: $_cardCount',
@@ -231,9 +235,9 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
               Text(
                 '${deck.masteredCount}/${deck.cards.length} mastered',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.brandTeal,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.brandTeal,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -298,15 +302,18 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
                                   Text(
                                     'Hint: ${card.hint!}',
                                     textAlign: TextAlign.center,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
                                   )
                                 else
                                   TextButton.icon(
                                     onPressed: () =>
                                         setState(() => _showHint = true),
-                                    icon: const Icon(LucideIcons.lightbulb,
-                                        size: 16),
+                                    icon: const Icon(
+                                      LucideIcons.lightbulb,
+                                      size: 16,
+                                    ),
                                     label: const Text('Show Hint'),
                                   ),
                               ],
@@ -331,10 +338,10 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
               IconButton.outlined(
                 onPressed: _currentIndex > 0
                     ? () => setState(() {
-                          _currentIndex--;
-                          _showBack = false;
-                          _showHint = false;
-                        })
+                        _currentIndex--;
+                        _showBack = false;
+                        _showHint = false;
+                      })
                     : null,
                 icon: const Icon(LucideIcons.chevronLeft),
               ),
@@ -342,27 +349,26 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor:
-                        card.mastered ? colors.success : colors.actionBlue,
+                    backgroundColor: card.mastered
+                        ? colors.success
+                        : colors.actionBlue,
                   ),
                   onPressed: () => _toggleMastered(card),
                   icon: Icon(
                     card.mastered ? LucideIcons.circleCheck : LucideIcons.check,
                     size: 18,
                   ),
-                  label: Text(
-                    card.mastered ? 'Mastered' : 'Mark Mastered',
-                  ),
+                  label: Text(card.mastered ? 'Mastered' : 'Mark Mastered'),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
               IconButton.outlined(
                 onPressed: _currentIndex < deck.cards.length - 1
                     ? () => setState(() {
-                          _currentIndex++;
-                          _showBack = false;
-                          _showHint = false;
-                        })
+                        _currentIndex++;
+                        _showBack = false;
+                        _showHint = false;
+                      })
                     : null,
                 icon: const Icon(LucideIcons.chevronRight),
               ),

@@ -7,6 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../providers/notifications_provider.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -36,10 +37,10 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(context.l10n.notificationsTitle),
         actions: [
           IconButton(
-            tooltip: 'Mark all as read',
+            tooltip: context.l10n.markAllRead,
             onPressed: () => _runAction(context, ref, repo.markAllRead),
             icon: const Icon(LucideIcons.checkCheck, size: 20),
           ),
@@ -62,8 +63,7 @@ class NotificationsScreen extends ConsumerWidget {
               return const EmptyStateView(
                 icon: LucideIcons.bell,
                 title: 'All caught up',
-                subtitle:
-                    'Course updates, certificates, and community replies will appear here.',
+                subtitle: 'Course updates, certificates, and community replies will appear here.',
               );
             }
 
@@ -100,7 +100,8 @@ class NotificationsScreen extends ConsumerWidget {
                       ),
                       title: Text(
                         item.title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               fontWeight: item.unread
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -114,7 +115,9 @@ class NotificationsScreen extends ConsumerWidget {
                           if (item.createdAt != null) ...[
                             const SizedBox(height: 4),
                             Text(
-                              DateFormat.MMMd().add_jm().format(item.createdAt!),
+                              DateFormat.MMMd().add_jm().format(
+                                item.createdAt!,
+                              ),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
@@ -122,10 +125,10 @@ class NotificationsScreen extends ConsumerWidget {
                       ),
                       onTap: item.unread
                           ? () => _runAction(
-                                context,
-                                ref,
-                                () => repo.markRead(item.id),
-                              )
+                              context,
+                              ref,
+                              () => repo.markRead(item.id),
+                            )
                           : null,
                     ),
                   );

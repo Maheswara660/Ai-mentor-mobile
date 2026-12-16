@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../../settings/presentation/legal_sheets.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
@@ -42,7 +43,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Future<void> _submit() async {
     ref.read(authProvider.notifier).clearError();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    await ref.read(authProvider.notifier).register(
+    await ref
+        .read(authProvider.notifier)
+        .register(
           firstName: _firstNameController.text,
           lastName: _lastNameController.text,
           username: _usernameController.text,
@@ -59,8 +62,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthScaffold(
       useUptoLogo: true,
       eyebrow: 'Get Started Free',
-      title: 'Create your account',
-      subtitle: 'Build personalized learning paths with AI Mentor.',
+      title: context.l10n.createYourAccount,
+      subtitle: context.l10n.signupSubtitle,
       errorMessage: authState.errorMessage,
       footer: Column(
         mainAxisSize: MainAxisSize.min,
@@ -71,14 +74,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             children: [
               Text(
                 'Already have an account?',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textMuted,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.textMuted),
               ),
               TextButton(
-                onPressed:
-                    authState.isLoading ? null : () => context.go('/login'),
-                child: const Text('Sign In'),
+                onPressed: authState.isLoading
+                    ? null
+                    : () => context.go('/login'),
+                child: Text(context.l10n.signIn),
               ),
             ],
           ),
@@ -99,9 +102,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     textCapitalization: TextCapitalization.words,
                     validator: (v) =>
                         ValidationRules.validateRequired(v, 'First name'),
-                    decoration: const InputDecoration(
-                      labelText: 'First name',
-                      prefixIcon: Icon(LucideIcons.user, size: 18),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.firstName,
+                      prefixIcon: const Icon(LucideIcons.user, size: 18),
                     ),
                   ),
                 ),
@@ -113,8 +116,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     textCapitalization: TextCapitalization.words,
                     validator: (v) =>
                         ValidationRules.validateRequired(v, 'Last name'),
-                    decoration: const InputDecoration(
-                      labelText: 'Last name',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.lastName,
                     ),
                   ),
                 ),
@@ -144,10 +147,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: ValidationRules.validateEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
+              decoration: InputDecoration(
+                labelText: context.l10n.emailAddress,
                 hintText: 'you@example.com',
-                prefixIcon: Icon(LucideIcons.mail, size: 18),
+                prefixIcon: const Icon(LucideIcons.mail, size: 18),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -212,7 +215,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Create Account'),
+                  : Text(context.l10n.createAccount),
             ),
             const SizedBox(height: AppSpacing.md),
             OutlinedButton.icon(
@@ -242,7 +245,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   ),
                 ),
               ),
-              label: const Text('Continue with Google'),
+              label: Text(context.l10n.continueWithGoogle),
             ),
           ],
         ),

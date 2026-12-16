@@ -554,6 +554,8 @@ Future<T?> showMaterial3PickerBottomSheet<T>({
   required List<Material3SheetOption<T>> options,
   String cancelLabel = 'Cancel',
   String applyLabel = 'Apply',
+  bool searchable = false,
+  String searchHint = 'Search',
 }) {
   return showAppBottomSheet<T>(
     context: context,
@@ -564,6 +566,8 @@ Future<T?> showMaterial3PickerBottomSheet<T>({
       options: options,
       cancelLabel: cancelLabel,
       applyLabel: applyLabel,
+      searchable: searchable,
+      searchHint: searchHint,
     ),
   );
 }
@@ -576,6 +580,8 @@ class _Material3PickerSheetBody<T> extends StatefulWidget {
     required this.options,
     required this.cancelLabel,
     required this.applyLabel,
+    required this.searchable,
+    required this.searchHint,
   });
 
   final String title;
@@ -584,6 +590,8 @@ class _Material3PickerSheetBody<T> extends StatefulWidget {
   final List<Material3SheetOption<T>> options;
   final String cancelLabel;
   final String applyLabel;
+  final bool searchable;
+  final String searchHint;
 
   @override
   State<_Material3PickerSheetBody<T>> createState() =>
@@ -593,6 +601,8 @@ class _Material3PickerSheetBody<T> extends StatefulWidget {
 class _Material3PickerSheetBodyState<T>
     extends State<_Material3PickerSheetBody<T>> {
   late T _selected;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -601,10 +611,23 @@ class _Material3PickerSheetBodyState<T>
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final colorScheme = Theme.of(context).colorScheme;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+    final filteredOptions = _query.isEmpty
+        ? widget.options
+        : widget.options.where((opt) {
+            final q = _query.toLowerCase();
+            return opt.label.toLowerCase().contains(q) ||
+                (opt.subtitle?.toLowerCase().contains(q) ?? false);
+          }).toList();
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -627,14 +650,40 @@ class _Material3PickerSheetBodyState<T>
             ),
           ),
           const Divider(),
+          if (widget.searchable)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                0,
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _query = v.trim()),
+                decoration: InputDecoration(
+                  hintText: widget.searchHint,
+                  prefixIcon: const Icon(LucideIcons.search, size: 18),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                          icon: const Icon(LucideIcons.x, size: 16),
+                        )
+                      : null,
+                ),
+              ),
+            ),
           Flexible(
             child: ListView.separated(
               shrinkWrap: true,
               padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: widget.options.length,
+              itemCount: filteredOptions.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (_, idx) {
-                final opt = widget.options[idx];
+                final opt = filteredOptions[idx];
                 final isSelected = opt.value == _selected;
                 return Material(
                   color: isSelected

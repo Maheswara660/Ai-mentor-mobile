@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 
 class LegalSheets {
   LegalSheets._();
@@ -13,7 +14,7 @@ class LegalSheets {
   static Future<void> showPrivacyPolicy(BuildContext context) {
     return _showLegalSheet(
       context: context,
-      title: 'Privacy Policy',
+      title: context.l10n.privacyPolicy,
       icon: LucideIcons.shieldCheck,
       updatedLabel: '${AppMeta.appName} ${AppMeta.versionLabel}',
       sections: const [
@@ -40,7 +41,7 @@ class LegalSheets {
   static Future<void> showTermsAndConditions(BuildContext context) {
     return _showLegalSheet(
       context: context,
-      title: 'Terms & Conditions',
+      title: context.l10n.termsConditions,
       icon: LucideIcons.fileText,
       updatedLabel: '${AppMeta.appName} ${AppMeta.versionLabel}',
       sections: const [
@@ -158,7 +159,7 @@ class LegalSheets {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.pop(sheetCtx),
-                    child: const Text('Understood'),
+                    child: Text(sheetCtx.l10n.understood),
                   ),
                 ),
               ),
@@ -192,7 +193,7 @@ class LegalLinksRow extends StatelessWidget {
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.sm,
             ),
-            child: Text('Privacy Policy', style: style),
+            child: Text(context.l10n.privacyPolicy, style: style),
           ),
         ),
         Text('·', style: Theme.of(context).textTheme.bodySmall),
@@ -204,7 +205,7 @@ class LegalLinksRow extends StatelessWidget {
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.sm,
             ),
-            child: Text('Terms & Conditions', style: style),
+            child: Text(context.l10n.termsConditions, style: style),
           ),
         ),
       ],

@@ -9,6 +9,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/course_models.dart';
 import '../providers/courses_provider.dart';
@@ -125,8 +126,8 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           return Material3SheetScaffold(
-            title: 'Filter Courses',
-            subtitle: 'Narrow the catalog by topic and difficulty level',
+            title: context.l10n.filterCourses,
+            subtitle: context.l10n.filterCoursesSubtitle,
             maxHeightFactor: 0.78,
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.xl),
@@ -175,7 +176,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
               ),
             ),
             footer: Material3SheetFooter(
-              cancelLabel: 'Reset',
+              cancelLabel: context.l10n.reset,
               onCancel: () {
                 setState(() {
                   _selectedCategory = 'All';
@@ -183,7 +184,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                 });
                 Navigator.pop(sheetCtx);
               },
-              confirmLabel: 'Apply',
+              confirmLabel: context.l10n.apply,
               onConfirm: () => Navigator.pop(sheetCtx),
             ),
           );
@@ -201,10 +202,10 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: AppSpacing.lg,
-        title: const Text('Courses'),
+        title: Text(context.l10n.coursesTitle),
         actions: [
           IconButton(
-            tooltip: 'Filter courses',
+            tooltip: context.l10n.filterCourses,
             onPressed: () {
               final items = catalogAsync.valueOrNull ?? const <CourseSummary>[];
               _openFilterSheet(items);
@@ -230,7 +231,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v.trim()),
                     decoration: InputDecoration(
-                      hintText: 'Search courses, topics, or skills',
+                      hintText: context.l10n.searchCoursesHint,
                       prefixIcon: const Icon(LucideIcons.search, size: 18),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
@@ -247,14 +248,14 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                   Row(
                     children: [
                       FilterChip(
-                        label: const Text('All Courses'),
+                        label: Text(context.l10n.allCourses),
                         selected: !_onlyEnrolled,
                         onSelected: (_) =>
                             setState(() => _onlyEnrolled = false),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       FilterChip(
-                        label: const Text('Enrolled'),
+                        label: Text(context.l10n.enrolled),
                         selected: _onlyEnrolled,
                         onSelected: (_) => setState(() => _onlyEnrolled = true),
                       ),

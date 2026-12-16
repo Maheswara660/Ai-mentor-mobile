@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../repositories/settings_repository.dart';
 
@@ -60,7 +61,9 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isSubmitting = true);
     try {
-      await ref.read(settingsRepositoryProvider).submitCourseReport(
+      await ref
+          .read(settingsRepositoryProvider)
+          .submitCourseReport(
             reportType: _reportType,
             subType: _subType,
             description: _descriptionController.text,
@@ -84,7 +87,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Report an Issue')),
+      appBar: AppBar(title: Text(context.l10n.reportIssue)),
       body: SafeArea(
         child: Form(
           key: _formKey,

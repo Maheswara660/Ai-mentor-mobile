@@ -23,7 +23,7 @@ Provide a clear and concise description of the bug and what unexpected behavior 
 ## 📱 Environment
 - **Platform**: [e.g. Android Emulator / Pixel 8 / iPhone 15]
 - **OS Version**: [e.g. Android 15 / iOS 18]
-- **App Version**: [e.g. v0.1.1 (`0.1.1+2`)]
+- **App Version**: [e.g. v0.1.2 (`0.1.2+3`)]
 - **Backend Target**: [e.g. Local Android (`10.0.2.2:5050`) / Local iOS (`127.0.0.1:5050`) / Hosted HTTPS]
 
 ## 📸 Media / Logs

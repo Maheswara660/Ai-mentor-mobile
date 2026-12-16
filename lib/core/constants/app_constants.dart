@@ -2,7 +2,7 @@ class AppMeta {
   AppMeta._();
 
   static const String appName = 'AI Mentor';
-  static const String versionLabel = 'v0.1.1';
+  static const String versionLabel = 'v0.1.2';
 }
 
 class AppSpacing {

@@ -7,6 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../models/mentor_models.dart';
 import '../providers/mentor_provider.dart';
 
@@ -150,7 +151,7 @@ class _AiMentorChatBodyState extends ConsumerState<AiMentorChatBody> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
-                    hintText: 'Ask AI Mentor anything...',
+                    hintText: context.l10n.askMentorHint,
                     counterText: '',
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
@@ -215,7 +216,7 @@ class AiMentorChatScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('AI Mentor'),
+                  Text(context.l10n.aiMentorTitle),
                   if (contextSummary != null)
                     Text(
                       '${contextSummary.enrolledCount} active course(s)',

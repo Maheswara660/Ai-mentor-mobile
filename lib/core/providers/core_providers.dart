@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/dio_client.dart';
+import '../services/platform_locale_service.dart';
 import '../storage/local_cache_service.dart';
 import '../storage/secure_storage_service.dart';
 import '../theme/app_colors.dart';
@@ -99,7 +100,13 @@ final colorPresetProvider =
       ColorPresetNotifier.new,
     );
 
-class LocaleNotifier extends Notifier<Locale> {
+final deviceLanguagesProvider = FutureProvider<List<DeviceLanguageOption>>((
+  ref,
+) {
+  return PlatformLocaleService.fetchDeviceLanguages();
+});
+
+class LocaleNotifier extends Notifier<String> {
   static const Map<String, String> supportedLanguages = {
     'en': 'English',
     'hi': 'हिन्दी',
@@ -115,21 +122,66 @@ class LocaleNotifier extends Notifier<Locale> {
   };
 
   @override
-  Locale build() {
+  String build() {
     final saved = ref.watch(localCacheServiceProvider).getLocaleCode();
-    if (saved != null && supportedLanguages.containsKey(saved)) {
-      return Locale(saved);
+    if (saved == null || saved.trim().isEmpty) {
+      return PlatformLocaleService.systemCode;
     }
-    return const Locale('en');
+    final canonical = PlatformLocaleService.canonicalizeCode(saved);
+    if (canonical == PlatformLocaleService.systemCode ||
+        PlatformLocaleService.isAppSupported(canonical)) {
+      return canonical;
+    }
+    return PlatformLocaleService.defaultFallbackCode;
   }
 
   Future<void> setLanguageCode(String code) async {
-    if (!supportedLanguages.containsKey(code)) return;
-    state = Locale(code);
-    await ref.read(localCacheServiceProvider).setLocaleCode(code);
+    final normalized = PlatformLocaleService.canonicalizeCode(code);
+    final cache = ref.read(localCacheServiceProvider);
+    if (normalized.isEmpty) {
+      state = PlatformLocaleService.systemCode;
+      await cache.setLocaleCode(PlatformLocaleService.systemCode);
+      unawaited(
+        PlatformLocaleService.syncPlatformLocale(
+          PlatformLocaleService.systemCode,
+        ),
+      );
+      return;
+    }
+
+    if (normalized != PlatformLocaleService.systemCode &&
+        !PlatformLocaleService.isAppSupported(normalized)) {
+      state = PlatformLocaleService.defaultFallbackCode;
+      await cache.setLocaleCode(PlatformLocaleService.defaultFallbackCode);
+      unawaited(
+        PlatformLocaleService.syncPlatformLocale(
+          PlatformLocaleService.defaultFallbackCode,
+        ),
+      );
+      return;
+    }
+
+    try {
+      state = normalized;
+      await cache.setLocaleCode(normalized);
+      unawaited(PlatformLocaleService.syncPlatformLocale(normalized));
+    } catch (_) {
+      state = PlatformLocaleService.defaultFallbackCode;
+      await cache.setLocaleCode(PlatformLocaleService.defaultFallbackCode);
+    }
   }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+final localeProvider = NotifierProvider<LocaleNotifier, String>(
   LocaleNotifier.new,
 );
+
+final effectiveLocaleProvider = Provider<Locale?>((ref) {
+  final code = ref.watch(localeProvider);
+  if (code == PlatformLocaleService.systemCode) return null;
+  final canonical = PlatformLocaleService.canonicalizeCode(code);
+  if (!PlatformLocaleService.isAppSupported(canonical)) {
+    return const Locale(PlatformLocaleService.defaultFallbackCode);
+  }
+  return Locale(canonical);
+});

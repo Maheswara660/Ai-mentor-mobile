@@ -30,7 +30,7 @@
     <img src="https://img.shields.io/badge/Razorpay-%26_Stripe-0C2451?style=for-the-badge&logo=razorpay&logoColor=white" alt="Razorpay and Stripe" />
     <img src="https://img.shields.io/badge/Android-API_21%2B-3DDC84?style=for-the-badge&logo=android&logoColor=111" alt="Android API 21+" />
     <img src="https://img.shields.io/badge/iOS-Supported-000000?style=for-the-badge&logo=apple&logoColor=white" alt="iOS Supported" />
-    <img src="https://img.shields.io/badge/Version-v0.1.1-0D9488?style=for-the-badge" alt="Version v0.1.1" />
+    <img src="https://img.shields.io/badge/Version-v0.1.2-0D9488?style=for-the-badge" alt="Version v0.1.2" />
   </p>
 </div>
 
@@ -123,7 +123,7 @@
 - Global and per-course **Community Discussions** with sorting, replies, editing, and content reporting
 - Real-time notifications screen synced to native **Android / iOS system tray notifications**
 - Light, Dark, AMOLED Black, and System themes paired with 7 Material 3 Color Presets (`Default`, `Ocean Indigo`, `Emerald Mint`, `Sunset Coral`, `Royal Violet`, `Crimson Rose`, and `Amber Gold`)
-- Multi-language selector, gesture-navigation adaptive safe-area insets, Edit Profile with photo upload/removal, Change Password, Learning Preferences, Contact Support, Documentation, and Report an Issue
+- Multi-language support defaulting to **System Default** (following Android/iOS OS locales and device-supported languages with automatic English fallback), gesture-navigation adaptive safe-area insets, Edit Profile with photo upload/removal, Change Password, Learning Preferences, Contact Support, Documentation, and Report an Issue
 
 ## Architecture
 

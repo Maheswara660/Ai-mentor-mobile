@@ -5,6 +5,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../repositories/settings_repository.dart';
 
 class DocumentationScreen extends ConsumerWidget {
@@ -16,7 +17,7 @@ class DocumentationScreen extends ConsumerWidget {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Platform Documentation')),
+      appBar: AppBar(title: Text(context.l10n.platformDocs)),
       body: SafeArea(
         child: docsAsync.when(
           loading: () => const SkeletonCardList(itemCount: 4, cardHeight: 110),
@@ -59,8 +60,9 @@ class DocumentationScreen extends ConsumerWidget {
                                 children: block.items
                                     .map(
                                       (item) => Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 4),
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
                                         child: Text('• $item'),
                                       ),
                                     )
@@ -70,13 +72,15 @@ class DocumentationScreen extends ConsumerWidget {
                             if (block.type == 'code' && block.text != null) {
                               return Container(
                                 width: double.infinity,
-                                margin:
-                                    const EdgeInsets.only(top: AppSpacing.sm),
+                                margin: const EdgeInsets.only(
+                                  top: AppSpacing.sm,
+                                ),
                                 padding: const EdgeInsets.all(AppSpacing.md),
                                 decoration: BoxDecoration(
                                   color: colors.altSurface,
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.sm,
+                                  ),
                                 ),
                                 child: SelectableText(
                                   block.text!,

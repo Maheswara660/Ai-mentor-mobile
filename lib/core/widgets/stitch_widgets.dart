@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../config/env_config.dart';
+import '../../l10n/safe_localizations.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 
 class BrandMark extends StatelessWidget {
-  const BrandMark({
-    super.key,
-    this.size = 44,
-    this.showLabel = false,
-  });
+  const BrandMark({super.key, this.size = 44, this.showLabel = false});
 
   final double size;
   final bool showLabel;
@@ -42,16 +39,15 @@ class BrandMark extends StatelessWidget {
           children: [
             Text(
               'AI Mentor',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             Text(
               'Personalized Learning',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.brandTeal,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.brandTeal,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -73,7 +69,11 @@ class AppAvatar extends StatelessWidget {
   final double radius;
 
   String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return 'A';
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
@@ -174,9 +174,8 @@ class ErrorRetryView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.textMuted,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
@@ -235,16 +234,12 @@ class EmptyStateView extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.textMuted,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.textMuted),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -254,19 +249,15 @@ class EmptyStateView extends StatelessWidget {
 }
 
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({
-    super.key,
-    this.cachedAt,
-  });
+  const OfflineBanner({super.key, this.cachedAt});
 
   final DateTime? cachedAt;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final label = cachedAt != null
-        ? 'Offline mode · Showing cached data'
-        : 'You are offline · Some actions require an internet connection';
+    final l10n = context.l10n;
+    final label = cachedAt != null ? l10n.offlineMessage : l10n.offlineMessage;
 
     return Container(
       width: double.infinity,
@@ -283,9 +274,9 @@ class OfflineBanner extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -325,9 +316,9 @@ class RateLimitBanner extends StatelessWidget {
                   ? '$message ($secondsRemaining s remaining)'
                   : message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:ai_mentor/core/constants/app_constants.dart';
 import 'package:ai_mentor/core/providers/core_providers.dart';
+import 'package:ai_mentor/core/services/platform_locale_service.dart';
 import 'package:ai_mentor/core/theme/app_colors.dart';
 import 'package:ai_mentor/core/theme/app_theme.dart';
 import 'package:ai_mentor/core/widgets/system_bars.dart';
+import 'package:ai_mentor/l10n/safe_localizations.dart';
 import 'package:ai_mentor/features/auth/models/user_model.dart';
 import 'package:ai_mentor/features/auth/providers/auth_provider.dart';
 import 'package:ai_mentor/features/community/models/community_models.dart';
@@ -287,7 +289,7 @@ void main() {
   );
 
   testWidgets(
-    'SettingsScreen displays v0.1.1, legal links, updated profile & password sheets, and omits repo link',
+    'SettingsScreen displays v0.1.2, legal links, updated profile & password sheets, and omits repo link',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -341,7 +343,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('v0.1.1'), findsOneWidget);
+      expect(find.text('v0.1.2'), findsOneWidget);
       expect(find.text('Privacy Policy'), findsOneWidget);
       expect(find.text('Terms & Conditions'), findsOneWidget);
       expect(find.text('Open Source Repository'), findsNothing);
@@ -412,7 +414,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Filter courses'));
+    await tester.tap(find.byTooltip('Filter Courses'));
     await tester.pumpAndSettle();
 
     expect(find.text('Filter Courses'), findsOneWidget);
@@ -637,9 +639,27 @@ void main() {
               (_) async => const UserSettingsModel(),
             ),
           ],
-          child: MaterialApp(
-            theme: AppTheme.light(),
-            home: const SettingsScreen(),
+          child: Consumer(
+            builder: (_, consumerRef, _) {
+              final effectiveLocale = consumerRef.watch(
+                effectiveLocaleProvider,
+              );
+              return MaterialApp(
+                theme: AppTheme.light(),
+                locale: effectiveLocale,
+                supportedLocales: FallbackLocalizations.supportedLocales,
+                localizationsDelegates: FallbackLocalizations.delegates,
+                localeResolutionCallback: (locale, supported) {
+                  final resolved = FallbackLocalizations.resolveLocale(
+                    locale,
+                    supported,
+                  );
+                  FallbackLocalizations.syncIntlLocale(resolved);
+                  return resolved;
+                },
+                home: const SettingsScreen(),
+              );
+            },
           ),
         ),
       );
@@ -734,9 +754,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(prefs.getString('ai_mentor_color_preset'), 'emeraldMint');
 
-      // 3. App Language sheet exposes Cancel & Apply buttons.
+      // 3. App Language sheet defaults to System Default, lists device languages with search,
+      // translates UI live on Apply, and exposes Cancel & Apply buttons.
       await tester.ensureVisible(find.text('App Language'));
       await tester.pumpAndSettle();
+      expect(find.textContaining('System Default'), findsWidgets);
       await tester.tap(find.text('App Language'));
       await tester.pumpAndSettle();
       expect(
@@ -747,9 +769,18 @@ void main() {
         find.descendant(of: sheetFinder, matching: find.text('Apply')),
         findsOneWidget,
       );
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('System Default')),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.descendant(of: sheetFinder, matching: find.byType(TextField)),
+        'Spanish',
+      );
+      await tester.pumpAndSettle();
       final spanishOption = find.descendant(
         of: sheetFinder,
-        matching: find.text('Español'),
+        matching: find.textContaining('Español'),
       );
       await tester.ensureVisible(spanishOption);
       await tester.pumpAndSettle();
@@ -760,8 +791,81 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(prefs.getString('ai_mentor_locale_code'), 'es');
+      expect(find.text('Perfil y configuración'), findsOneWidget);
     },
   );
+
+  test('System Default locale, all 82 languages, aliases, and English fallback work cleanly', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(localeProvider), PlatformLocaleService.systemCode);
+    expect(container.read(effectiveLocaleProvider), isNull);
+
+    final unknownResolved = FallbackLocalizations.resolveLocale(
+      const Locale('zz'),
+      FallbackLocalizations.supportedLocales,
+    );
+    expect(unknownResolved, const Locale('en'));
+
+    final appDelegate = FallbackLocalizations.delegates.first;
+    expect(appDelegate.isSupported(const Locale('zz')), isTrue);
+    final unknownLoaded = await appDelegate.load(const Locale('zz'));
+    expect((unknownLoaded as dynamic).settingsTitle, 'Profile & Settings');
+
+    // Legacy Java/regional aliases resolve cleanly to translated locales.
+    expect(
+      FallbackLocalizations.resolveLocale(
+        const Locale('in'),
+        FallbackLocalizations.supportedLocales,
+      ),
+      const Locale('id'),
+    );
+    expect(
+      FallbackLocalizations.resolveLocale(
+        const Locale('iw'),
+        FallbackLocalizations.supportedLocales,
+      ),
+      const Locale('he'),
+    );
+    expect(
+      FallbackLocalizations.resolveLocale(
+        const Locale('nn'),
+        FallbackLocalizations.supportedLocales,
+      ),
+      const Locale('no'),
+    );
+
+    // Every listed fallback/device language actually loads translated UI strings.
+    expect(PlatformLocaleService.fallbackLanguages.length, 82);
+    for (final lang in PlatformLocaleService.fallbackLanguages) {
+      final loaded = await appDelegate.load(Locale(lang.code));
+      final title = (loaded as dynamic).settingsTitle as String;
+      expect(title.trim().isNotEmpty, isTrue);
+      if (lang.code != 'en') {
+        expect(
+          title,
+          isNot('Profile & Settings'),
+          reason: '${lang.code} stayed English',
+        );
+      }
+    }
+
+    // Switching to previously untranslated languages (Telugu & Italian) applies live.
+    await container.read(localeProvider.notifier).setLanguageCode('te');
+    expect(container.read(effectiveLocaleProvider), const Locale('te'));
+    final loadedTe = await appDelegate.load(const Locale('te'));
+    expect((loadedTe as dynamic).settingsTitle, 'ప్రొఫైల్ & సెట్టింగ్‌లు');
+
+    await container.read(localeProvider.notifier).setLanguageCode('it');
+    expect(container.read(effectiveLocaleProvider), const Locale('it'));
+    final loadedIt = await appDelegate.load(const Locale('it'));
+    expect((loadedIt as dynamic).settingsTitle, 'Profilo e impostazioni');
+  });
 
   test('AMOLED Black & Color Presets style FAB, switches, chips, segmented buttons, and OLED canvas', () {
     final amoledIndigo = AppTheme.dark(

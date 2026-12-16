@@ -8,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../courses/models/course_models.dart';
 import '../../courses/presentation/courses_screen.dart';
@@ -45,12 +46,16 @@ class DashboardScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hi, ${user?.firstName.isNotEmpty == true ? user!.firstName : (user?.displayName ?? 'Learner')}',
+                      context.l10n.hiUser(
+                        user?.firstName.isNotEmpty == true
+                            ? user!.firstName
+                            : (user?.displayName ?? 'Learner'),
+                      ),
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
-                      'Ready to learn today?',
+                      context.l10n.readyToLearnToday,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -158,12 +163,12 @@ class DashboardScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Recommended Courses',
+                          context.l10n.recommendedCourses,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         TextButton(
                           onPressed: () => context.go('/courses'),
-                          child: const Text('See all'),
+                          child: Text(context.l10n.seeAll),
                         ),
                       ],
                     ),
@@ -327,7 +332,9 @@ class _HeroCard extends StatelessWidget {
             onPressed: onContinue,
             icon: const Icon(LucideIcons.play, size: 18),
             label: Text(
-              continueCourse != null ? 'Continue Learning' : 'Explore Courses',
+              continueCourse != null
+                  ? context.l10n.continueLearning
+                  : context.l10n.exploreCourses,
             ),
           ),
         ],
@@ -457,7 +464,10 @@ class _QuickActionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quick Actions', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          context.l10n.quickActions,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: actions.map((item) {
@@ -536,7 +546,7 @@ class _WeeklyActivityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Weekly Study Hours',
+              context.l10n.weeklyActivity,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -629,7 +639,7 @@ class _TodaysPlanCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Today's Study Plan",
+                  context.l10n.todaysPlan,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 TextButton(

@@ -6,6 +6,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../models/settings_models.dart';
 import '../repositories/settings_repository.dart';
 
@@ -77,8 +78,9 @@ class _PreferencesWizardScreenState
 
   Future<void> _loadExisting() async {
     try {
-      final prefs =
-          await ref.read(settingsRepositoryProvider).fetchPreferences();
+      final prefs = await ref
+          .read(settingsRepositoryProvider)
+          .fetchPreferences();
       if (!mounted) return;
       if (prefs != null) {
         _alreadyExists = true;
@@ -111,10 +113,9 @@ class _PreferencesWizardScreenState
         exampleType: _selections[3] ?? _steps[3].options.first,
         focusArea: _selections[4] ?? _steps[4].options.first,
       );
-      await ref.read(settingsRepositoryProvider).savePreferences(
-            preferences: model,
-            alreadyExists: _alreadyExists,
-          );
+      await ref
+          .read(settingsRepositoryProvider)
+          .savePreferences(preferences: model, alreadyExists: _alreadyExists);
       await ref.read(localCacheServiceProvider).setPreferencesSkipped(false);
       ref.invalidate(learningPreferencesProvider);
       if (!mounted) return;
@@ -137,7 +138,7 @@ class _PreferencesWizardScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Learning Preferences'),
+        title: Text(context.l10n.learningPreferences),
         actions: [
           TextButton(
             onPressed: () async {
@@ -161,9 +162,9 @@ class _PreferencesWizardScreenState
                     Text(
                       'Step ${_stepIndex + 1} of ${_steps.length}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.brandTeal,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: colors.brandTeal,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     LinearProgressIndicator(
@@ -224,7 +225,9 @@ class _PreferencesWizardScreenState
                             child: Text(
                               _stepIndex < _steps.length - 1
                                   ? 'Next'
-                                  : (_isSaving ? 'Saving...' : 'Save Preferences'),
+                                  : (_isSaving
+                                        ? 'Saving...'
+                                        : 'Save Preferences'),
                             ),
                           ),
                         ),

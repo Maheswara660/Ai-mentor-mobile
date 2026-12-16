@@ -9,6 +9,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../../settings/presentation/legal_sheets.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
@@ -131,7 +132,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     return AuthScaffold(
       useUptoLogo: true,
       eyebrow: 'One Last Step',
-      title: 'Complete your profile',
+      title: context.l10n.completeProfileTitle,
       subtitle:
           'Personalize your profile before entering your learning workspace.',
       errorMessage: _fileError ?? authState.errorMessage,
@@ -181,7 +182,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                             foregroundColor: colors.error,
                           ),
                           icon: const Icon(LucideIcons.trash2, size: 16),
-                          label: const Text('Remove'),
+                          label: Text(context.l10n.removePhoto),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
@@ -191,7 +192,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                               ? null
                               : _showPhotoPicker,
                           icon: const Icon(LucideIcons.upload, size: 16),
-                          label: const Text('Upload'),
+                          label: Text(context.l10n.uploadPhoto),
                         ),
                       ),
                     ],
@@ -321,7 +322,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save & Continue'),
+                  : Text(context.l10n.saveAndContinue),
             ),
           ],
         ),

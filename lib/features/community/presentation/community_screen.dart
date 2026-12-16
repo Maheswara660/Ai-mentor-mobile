@@ -9,6 +9,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/community_models.dart';
 import '../providers/community_provider.dart';
@@ -465,20 +466,23 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   ];
 
   Future<void> _openSortSheet() async {
+    final l10n = context.l10n;
     final chosen = await showMaterial3PickerBottomSheet<String>(
       context: context,
-      title: 'Sort Discussions',
-      subtitle: 'Choose how discussion threads are ordered',
+      title: l10n.sortDiscussions,
+      subtitle: l10n.sortDiscussionsSubtitle,
       initialValue: _sort,
-      options: const [
+      cancelLabel: l10n.cancel,
+      applyLabel: l10n.apply,
+      options: [
         Material3SheetOption(
           value: 'latest',
-          label: 'Latest',
+          label: l10n.sortLatest,
           icon: LucideIcons.clock,
         ),
         Material3SheetOption(
           value: 'popular',
-          label: 'Popular',
+          label: l10n.sortPopular,
           icon: LucideIcons.flame,
         ),
       ],
@@ -531,9 +535,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             ),
           ),
           footer: Material3SheetFooter(
-            cancelLabel: 'Cancel',
+            cancelLabel: context.l10n.cancel,
             onCancel: () => Navigator.pop(sheetCtx),
-            confirmLabel: 'Publish Post',
+            confirmLabel: context.l10n.publishPost,
             onConfirm: () async {
               final text = contentController.text.trim();
               if (text.isEmpty) return;
@@ -585,7 +589,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         title: Text(
           _tab == 'courses' && _selectedCourseRoom != null
               ? _selectedCourseRoom!.courseName
-              : 'Community',
+              : context.l10n.communityTitle,
         ),
         leading: (_tab == 'courses' && _selectedCourseRoom != null)
             ? IconButton(
@@ -605,7 +609,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
           ? FloatingActionButton.extended(
               onPressed: _openComposeSheet,
               icon: const Icon(LucideIcons.plus, size: 18),
-              label: const Text('Post'),
+              label: Text(context.l10n.postButton),
             )
           : null,
       body: SafeArea(
