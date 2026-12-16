@@ -15,6 +15,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/models/user_model.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../courses/models/course_models.dart';
@@ -629,7 +630,7 @@ class _LearningWorkspaceScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_activeLesson?.title ?? 'Learning Workspace'),
+        title: Text(_activeLesson?.title ?? context.l10n.learningWorkspace),
         actions: [
           IconButton(
             tooltip: 'Ask AI Mentor',

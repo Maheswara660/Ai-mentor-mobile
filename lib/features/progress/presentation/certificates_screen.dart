@@ -12,6 +12,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/progress_models.dart';
 import '../providers/progress_provider.dart';
@@ -44,7 +45,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
           ),
         ),
         footer: Material3SheetFooter(
-          cancelLabel: 'Cancel',
+          cancelLabel: context.l10n.cancel,
           onCancel: () => Navigator.pop(sheetCtx),
           confirmLabel: 'Generate PDF',
           onConfirm: () => Navigator.pop(sheetCtx, nameController.text.trim()),
@@ -85,7 +86,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Certificates')),
+      appBar: AppBar(title: Text(context.l10n.certificates)),
       body: SafeArea(
         child: certsAsync.when(
           loading: () => const SkeletonCardList(itemCount: 3, cardHeight: 120),

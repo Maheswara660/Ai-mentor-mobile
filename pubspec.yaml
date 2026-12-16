@@ -2,7 +2,7 @@ name: ai_mentor
 description: "The mobile app for AI Mentor, an AI-powered learning platform."
 publish_to: 'none'
 
-version: 0.1.1+2
+version: 0.1.2+3
 
 environment:
   sdk: ^3.14.0
@@ -42,6 +42,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/icons/

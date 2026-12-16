@@ -11,6 +11,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/course_models.dart';
 import '../providers/courses_provider.dart';
@@ -119,10 +120,11 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
 
   Future<String?> _choosePaymentGateway(CourseSummary course) {
     final colors = context.appColors;
+    final l10n = context.l10n;
     return showAppBottomSheet<String>(
       context: context,
       builder: (sheetCtx) => Material3SheetScaffold(
-        title: 'Select Payment Method',
+        title: l10n.selectPaymentMethod,
         subtitle: '${course.title} · ${course.displayPrice}',
         body: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -131,7 +133,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
             children: [
               Material3ActionCard(
                 icon: LucideIcons.smartphone,
-                title: 'Pay with Razorpay',
+                title: l10n.payWithRazorpay,
                 subtitle: 'UPI, Cards, NetBanking & Wallets',
                 accentColor: colors.actionBlue,
                 onTap: () => Navigator.pop(sheetCtx, 'razorpay'),
@@ -139,7 +141,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
               const SizedBox(height: AppSpacing.sm),
               Material3ActionCard(
                 icon: LucideIcons.creditCard,
-                title: 'Pay with Stripe',
+                title: l10n.payWithStripe,
                 subtitle: 'International cards via secure browser',
                 accentColor: colors.brandTeal,
                 onTap: () => Navigator.pop(sheetCtx, 'stripe'),
@@ -148,7 +150,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
           ),
         ),
         footer: Material3SheetFooter(
-          singleActionLabel: 'Cancel',
+          singleActionLabel: l10n.cancel,
           onSingleAction: () => Navigator.pop(sheetCtx),
         ),
       ),
@@ -286,11 +288,13 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
   }
 
   Future<void> _confirmUnenrollSheet(CourseSummary course) async {
+    final l10n = context.l10n;
     final confirmed = await showMaterial3ConfirmSheet(
       context: context,
-      title: 'Remove Course?',
+      title: l10n.removeCourseTitle,
       message: 'Remove "${course.title}" from your enrolled courses?',
-      confirmLabel: 'Remove',
+      cancelLabel: l10n.cancel,
+      confirmLabel: l10n.removePhoto,
       icon: LucideIcons.trash2,
     );
     if (confirmed != true) return;
@@ -319,7 +323,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
         builder: (ctx, setSheetState) {
           final colors = ctx.appColors;
           return Material3SheetScaffold(
-            title: 'Rate this Course',
+            title: context.l10n.rateThisCourse,
             subtitle: 'Share your experience with fellow learners',
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.xl),
@@ -405,7 +409,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Course Overview')),
+      appBar: AppBar(title: Text(context.l10n.courseOverview)),
       body: SafeArea(
         child: courseAsync.when(
           loading: () => const SkeletonCardList(itemCount: 3, cardHeight: 120),
@@ -468,7 +472,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                     ElevatedButton.icon(
                       onPressed: () => context.push('/learning/${course.id}'),
                       icon: const Icon(LucideIcons.play, size: 18),
-                      label: const Text('Continue Learning'),
+                      label: Text(context.l10n.continueLearning),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     OutlinedButton.icon(
@@ -479,7 +483,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                         color: colors.error,
                       ),
                       label: Text(
-                        'Remove Course',
+                        context.l10n.removePhoto,
                         style: TextStyle(color: colors.error),
                       ),
                     ),
@@ -493,8 +497,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                         _isEnrolling
                             ? 'Processing...'
                             : (course.isFree
-                                  ? 'Enroll for Free'
-                                  : 'Enroll Now · ${course.displayPrice}'),
+                                  ? context.l10n.enrollNow
+                                  : '${context.l10n.enrollNow} · ${course.displayPrice}'),
                       ),
                     ),
                   if (learningAsync != null) ...[
@@ -565,7 +569,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen>
                             LucideIcons.messageSquarePlus,
                             size: 16,
                           ),
-                          label: const Text('Add Review'),
+                          label: Text(context.l10n.addReview),
                         ),
                     ],
                   ),

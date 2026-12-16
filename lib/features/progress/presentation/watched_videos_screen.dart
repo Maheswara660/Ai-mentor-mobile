@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../providers/progress_provider.dart';
 
 class WatchedVideosScreen extends ConsumerStatefulWidget {
@@ -23,9 +24,10 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
   Widget build(BuildContext context) {
     final watchedAsync = ref.watch(watchedVideosProvider);
     final colors = context.appColors;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Watched Videos')),
+      appBar: AppBar(title: Text(l10n.watchedVideos)),
       body: SafeArea(
         child: watchedAsync.when(
           loading: () => const SkeletonCardList(itemCount: 4, cardHeight: 96),
@@ -36,7 +38,8 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
           data: (data) {
             final filtered = data.videos.where((v) {
               if (_statusFilter == 'completed') return v.status == 'completed';
-              if (_statusFilter == 'in-progress') return v.status != 'completed';
+              if (_statusFilter == 'in-progress')
+                return v.status != 'completed';
               return true;
             }).toList();
 
@@ -56,13 +59,16 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                             padding: const EdgeInsets.all(AppSpacing.md),
                             child: Column(
                               children: [
-                                Text(data.totalHours,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineMedium),
-                                Text('Hours',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
+                                Text(
+                                  data.totalHours,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium,
+                                ),
+                                Text(
+                                  l10n.hoursLabel,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               ],
                             ),
                           ),
@@ -75,13 +81,16 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                             padding: const EdgeInsets.all(AppSpacing.md),
                             child: Column(
                               children: [
-                                Text('${data.videosCompleted}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineMedium),
-                                Text('Completed',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
+                                Text(
+                                  '${data.videosCompleted}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium,
+                                ),
+                                Text(
+                                  l10n.completedLabel,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               ],
                             ),
                           ),
@@ -94,13 +103,16 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                             padding: const EdgeInsets.all(AppSpacing.md),
                             child: Column(
                               children: [
-                                Text(data.avgSession,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineMedium),
-                                Text('Avg Session',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
+                                Text(
+                                  data.avgSession,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium,
+                                ),
+                                Text(
+                                  'Avg Session',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               ],
                             ),
                           ),
@@ -110,12 +122,16 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'all', label: Text('All')),
+                    segments: [
+                      ButtonSegment(value: 'all', label: Text(l10n.allLabel)),
                       ButtonSegment(
-                          value: 'in-progress', label: Text('In Progress')),
+                        value: 'in-progress',
+                        label: Text(l10n.inProgressLabel),
+                      ),
                       ButtonSegment(
-                          value: 'completed', label: Text('Completed')),
+                        value: 'completed',
+                        label: Text(l10n.completedLabel),
+                      ),
                     ],
                     selected: {_statusFilter},
                     onSelectionChanged: (s) =>
@@ -126,8 +142,7 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                     const EmptyStateView(
                       icon: LucideIcons.video,
                       title: 'No watched videos yet',
-                      subtitle:
-                          'Start any lesson video and your playback progress will appear here.',
+                      subtitle: 'Start any lesson video and your playback progress will appear here.',
                     )
                   else
                     ...filtered.map((video) {
@@ -165,7 +180,9 @@ class _WatchedVideosScreenState extends ConsumerState<WatchedVideosScreen> {
                               ),
                             ],
                           ),
-                          trailing: Text('${video.progress.toStringAsFixed(0)}%'),
+                          trailing: Text(
+                            '${video.progress.toStringAsFixed(0)}%',
+                          ),
                           onTap: () => context.push(
                             '/learning/${video.courseId}?lessonId=${video.lessonId}&t=${video.currentTime.toInt()}',
                           ),

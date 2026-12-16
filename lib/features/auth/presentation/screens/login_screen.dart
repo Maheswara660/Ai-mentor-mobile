@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../../settings/presentation/legal_sheets.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
@@ -32,7 +33,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     ref.read(authProvider.notifier).clearError();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    await ref.read(authProvider.notifier).login(
+    await ref
+        .read(authProvider.notifier)
+        .login(
           email: _emailController.text,
           password: _passwordController.text,
         );
@@ -46,8 +49,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthScaffold(
       useUptoLogo: true,
       eyebrow: 'UptoSkills Learning',
-      title: 'Welcome back',
-      subtitle: 'Sign in to pick up your courses, streaks, and AI Mentor chats.',
+      title: context.l10n.welcomeBack,
+      subtitle: context.l10n.loginSubtitle,
       errorMessage: authState.errorMessage,
       footer: Column(
         mainAxisSize: MainAxisSize.min,
@@ -57,15 +60,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                'New to AI Mentor?',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textMuted,
-                    ),
+                context.l10n.newToAiMentor,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.textMuted),
               ),
               TextButton(
-                onPressed:
-                    authState.isLoading ? null : () => context.go('/signup'),
-                child: const Text('Create account'),
+                onPressed: authState.isLoading
+                    ? null
+                    : () => context.go('/signup'),
+                child: Text(context.l10n.createAccount),
               ),
             ],
           ),
@@ -83,10 +86,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email],
               validator: ValidationRules.validateEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
+              decoration: InputDecoration(
+                labelText: context.l10n.emailAddress,
                 hintText: 'you@example.com',
-                prefixIcon: Icon(LucideIcons.mail, size: 18),
+                prefixIcon: const Icon(LucideIcons.mail, size: 18),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -96,10 +99,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
               onFieldSubmitted: (_) => _submit(),
-              validator: (v) =>
-                  ValidationRules.validateRequired(v, 'Password'),
+              validator: (v) => ValidationRules.validateRequired(v, 'Password'),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: context.l10n.passwordLabel,
                 prefixIcon: const Icon(LucideIcons.lock, size: 18),
                 suffixIcon: IconButton(
                   tooltip: _obscurePassword ? 'Show password' : 'Hide password',
@@ -119,7 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onPressed: authState.isLoading
                     ? null
                     : () => context.push('/forgot-password'),
-                child: const Text('Forgot password?'),
+                child: Text(context.l10n.forgotPasswordQuestion),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -140,20 +142,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Sign In'),
+                  : Text(context.l10n.signIn),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
                 const Expanded(child: Divider()),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Text(
-                    'OR',
+                    context.l10n.orDivider,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          letterSpacing: 1.0,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      letterSpacing: 1.0,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const Expanded(child: Divider()),
@@ -187,7 +191,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
               ),
-              label: const Text('Continue with Google'),
+              label: Text(context.l10n.continueWithGoogle),
             ),
           ],
         ),

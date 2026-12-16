@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../../settings/presentation/legal_sheets.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
@@ -93,7 +94,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return AuthScaffold(
       useUptoLogo: true,
       eyebrow: 'Account Recovery',
-      title: 'Reset password',
+      title: context.l10n.resetPasswordTitle,
       subtitle: 'Enter your account email and we will send reset instructions.',
       errorMessage: _errorMessage,
       footer: Column(
@@ -118,10 +119,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               autofillHints: const [AutofillHints.email],
               onFieldSubmitted: (_) => _cooldownSeconds == 0 ? _submit() : null,
               validator: ValidationRules.validateEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
+              decoration: InputDecoration(
+                labelText: context.l10n.emailAddress,
                 hintText: 'you@example.com',
-                prefixIcon: Icon(LucideIcons.mail, size: 18),
+                prefixIcon: const Icon(LucideIcons.mail, size: 18),
               ),
             ),
             if (_statusMessage != null) ...[
@@ -138,9 +139,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 child: Text(
                   _statusMessage!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.success,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: colors.success,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -152,8 +153,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              onPressed:
-                  (_isSubmitting || _cooldownSeconds > 0) ? null : _submit,
+              onPressed: (_isSubmitting || _cooldownSeconds > 0)
+                  ? null
+                  : _submit,
               child: _isSubmitting
                   ? const SizedBox(
                       height: 20,
@@ -179,7 +181,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
               ),
               onPressed: _isSubmitting ? null : () => context.go('/login'),
-              child: const Text('Back to Sign In'),
+              child: Text(context.l10n.backToSignIn),
             ),
           ],
         ),

@@ -10,6 +10,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../models/progress_models.dart';
 import '../providers/progress_provider.dart';
 
@@ -85,7 +86,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       context: context,
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Material3SheetScaffold(
-          title: existing == null ? 'Add Study Task' : 'Edit Study Task',
+          title: existing == null
+              ? context.l10n.addStudyTask
+              : context.l10n.editStudyTask,
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
@@ -138,9 +141,11 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
             ),
           ),
           footer: Material3SheetFooter(
-            cancelLabel: 'Cancel',
+            cancelLabel: context.l10n.cancel,
             onCancel: () => Navigator.pop(sheetCtx),
-            confirmLabel: existing == null ? 'Add Task' : 'Save Changes',
+            confirmLabel: existing == null
+                ? context.l10n.addTask
+                : context.l10n.saveChanges,
             onConfirm: () async {
               final text = textController.text.trim();
               if (text.isEmpty) return;
@@ -183,7 +188,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: AppSpacing.lg,
-        title: const Text('Progress & Planner'),
+        title: Text(context.l10n.progressTitle),
         actions: [
           IconButton(
             tooltip: 'Log study session',
@@ -210,10 +215,13 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
             padding: ScreenInsets.tabListPadding(context),
             children: [
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: '7d', label: Text('7 Days')),
-                  ButtonSegment(value: '30d', label: Text('30 Days')),
-                  ButtonSegment(value: 'month', label: Text('This Month')),
+                segments: [
+                  ButtonSegment(value: '7d', label: Text(context.l10n.days7)),
+                  ButtonSegment(value: '30d', label: Text(context.l10n.days30)),
+                  ButtonSegment(
+                    value: 'month',
+                    label: Text(context.l10n.thisMonth),
+                  ),
                 ],
                 selected: {_rangePreset},
                 onSelectionChanged: (s) =>
@@ -293,7 +301,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   FilledButton.icon(
                     onPressed: () => _openTaskSheet(),
                     icon: const Icon(LucideIcons.plus, size: 16),
-                    label: const Text('Add Task'),
+                    label: Text(context.l10n.addTask),
                   ),
                 ],
               ),

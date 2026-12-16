@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../../settings/presentation/legal_sheets.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
@@ -56,7 +57,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     });
 
     try {
-      final msg = await ref.read(authRepositoryProvider).resetPassword(
+      final msg = await ref
+          .read(authRepositoryProvider)
+          .resetPassword(
             token: _tokenController.text.trim(),
             password: _passwordController.text,
           );
@@ -87,7 +90,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AuthScaffold(
       useUptoLogo: true,
       eyebrow: 'Account Recovery',
-      title: 'Set new password',
+      title: context.l10n.setNewPassword,
       subtitle: 'Choose a strong password for your AI Mentor account.',
       errorMessage: _errorMessage,
       footer: const LegalLinksRow(),
@@ -141,7 +144,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               onFieldSubmitted: (_) => _submit(),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Confirm your new password';
-                if (v != _passwordController.text) return 'Passwords do not match';
+                if (v != _passwordController.text)
+                  return 'Passwords do not match';
                 return null;
               },
               decoration: InputDecoration(
@@ -176,9 +180,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     Text(
                       _successMessage!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.success,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.success,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     FilledButton(
@@ -189,7 +193,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         ),
                       ),
                       onPressed: () => context.go('/login'),
-                      child: const Text('Return to Sign In'),
+                      child: Text(context.l10n.backToSignIn),
                     ),
                   ],
                 ),
@@ -213,7 +217,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Update Password'),
+                    : Text(context.l10n.updatePassword),
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton(
@@ -225,7 +229,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   ),
                 ),
                 onPressed: _isSubmitting ? null : () => context.go('/login'),
-                child: const Text('Back to Sign In'),
+                child: Text(context.l10n.backToSignIn),
               ),
             ],
           ],

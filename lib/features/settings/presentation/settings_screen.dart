@@ -9,9 +9,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/services/platform_locale_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_widgets.dart';
 import '../../../../core/widgets/system_bars.dart';
+import '../../../../l10n/safe_localizations.dart';
 import '../../auth/models/user_model.dart';
 import '../../auth/presentation/widgets/password_checklist.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -212,9 +214,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           footer: Material3SheetFooter(
-            cancelLabel: 'Cancel',
+            cancelLabel: context.l10n.cancel,
             onCancel: () => Navigator.pop(sheetCtx),
-            confirmLabel: 'Update Password',
+            confirmLabel: context.l10n.updatePassword,
             onConfirm: () async {
               if (!(formKey.currentState?.validate() ?? false)) {
                 return;
@@ -246,11 +248,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _confirmDeleteAccountSheet() async {
+    final l10n = context.l10n;
     final confirmed = await showMaterial3ConfirmSheet(
       context: context,
-      title: 'Delete Account?',
+      title: l10n.deleteAccount,
       message: 'This permanently deletes your profile, progress, and certificates. This action cannot be undone.',
-      confirmLabel: 'Delete Permanently',
+      cancelLabel: l10n.cancel,
+      confirmLabel: l10n.deletePermanently,
     );
     if (confirmed != true) return;
     try {
@@ -263,17 +267,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  String _themeLabel(BuildContext context, AppThemePreference pref) {
+    final l10n = context.l10n;
+    return switch (pref) {
+      AppThemePreference.system => l10n.themeSystem,
+      AppThemePreference.light => l10n.themeLight,
+      AppThemePreference.dark => l10n.themeDark,
+      AppThemePreference.amoled => l10n.themeAmoled,
+    };
+  }
+
   Future<void> _openThemeSheet(AppThemePreference current) async {
+    final l10n = context.l10n;
     final chosen = await showMaterial3PickerBottomSheet<AppThemePreference>(
       context: context,
-      title: 'Theme',
-      subtitle: 'Choose your preferred surface & contrast mode',
+      title: l10n.themeTitle,
+      subtitle: l10n.themeSheetSubtitle,
       initialValue: current,
+      cancelLabel: l10n.cancel,
+      applyLabel: l10n.apply,
       options: AppThemePreference.values
           .map(
             (pref) => Material3SheetOption<AppThemePreference>(
               value: pref,
-              label: pref.label,
+              label: _themeLabel(context, pref),
               icon: pref.icon,
             ),
           )
@@ -292,18 +309,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {}
   }
 
+  String _colorPresetLabel(BuildContext context, AppColorPreset preset) {
+    final l10n = context.l10n;
+    return switch (preset) {
+      AppColorPreset.defaultBrand => l10n.presetDefault,
+      AppColorPreset.oceanIndigo => l10n.presetOceanIndigo,
+      AppColorPreset.emeraldMint => l10n.presetEmeraldMint,
+      AppColorPreset.sunsetCoral => l10n.presetSunsetCoral,
+      AppColorPreset.royalViolet => l10n.presetRoyalViolet,
+      AppColorPreset.crimsonRose => l10n.presetCrimsonRose,
+      AppColorPreset.amberGold => l10n.presetAmberGold,
+    };
+  }
+
   Future<void> _openColorPresetSheet(AppColorPreset current) async {
     final colors = context.appColors;
+    final l10n = context.l10n;
     final chosen = await showMaterial3PickerBottomSheet<AppColorPreset>(
       context: context,
-      title: 'Color Presets',
-      subtitle: 'Customize your Material 3 accent & brand palette',
+      title: l10n.colorPresetsTitle,
+      subtitle: l10n.colorPresetsSubtitle,
       initialValue: current,
+      cancelLabel: l10n.cancel,
+      applyLabel: l10n.apply,
       options: AppColorPreset.values
           .map(
             (preset) => Material3SheetOption<AppColorPreset>(
               value: preset,
-              label: preset.label,
+              label: _colorPresetLabel(context, preset),
               leading: _ColorPresetBadge(
                 preset: preset,
                 borderColor: colors.border,
@@ -317,27 +350,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _openLanguageSheet(String currentCode) async {
+    final l10n = context.l10n;
+    final currentAsync = ref.read(deviceLanguagesProvider);
+    List<DeviceLanguageOption> deviceLanguages;
+    if (currentAsync.hasValue) {
+      deviceLanguages = currentAsync.requireValue;
+    } else {
+      try {
+        deviceLanguages = await ref
+            .read(deviceLanguagesProvider.future)
+            .timeout(const Duration(milliseconds: 300));
+      } catch (_) {
+        deviceLanguages = PlatformLocaleService.fallbackLanguages;
+      }
+    }
+    if (!mounted) return;
+
+    final resolvedSystemCode = Localizations.localeOf(context).languageCode;
+    final resolvedSystemName = PlatformLocaleService.resolveDisplayName(
+      resolvedSystemCode,
+      deviceLanguages,
+    );
+
+    final options = <Material3SheetOption<String>>[
+      Material3SheetOption<String>(
+        value: PlatformLocaleService.systemCode,
+        label: l10n.systemDefault,
+        subtitle: l10n.systemDefaultActive(resolvedSystemName),
+        icon: LucideIcons.smartphone,
+      ),
+      ...deviceLanguages.map(
+        (lang) => Material3SheetOption<String>(
+          value: lang.code,
+          label: lang.displayLabel,
+          leading: _LanguageCodeBadge(code: lang.code),
+        ),
+      ),
+    ];
+
     final chosen = await showMaterial3PickerBottomSheet<String>(
       context: context,
-      title: 'App Language',
-      subtitle: 'Select your preferred interface language',
+      title: l10n.appLanguageTitle,
+      subtitle: l10n.appLanguageSubtitle,
       initialValue: currentCode,
-      options: LocaleNotifier.supportedLanguages.entries
-          .map(
-            (entry) => Material3SheetOption<String>(
-              value: entry.key,
-              label: entry.value,
-              leading: _LanguageCodeBadge(code: entry.key),
-            ),
-          )
-          .toList(),
+      cancelLabel: l10n.cancel,
+      applyLabel: l10n.apply,
+      searchable: true,
+      searchHint: l10n.searchLanguagesHint,
+      options: options,
     );
     if (chosen == null || !mounted) return;
     await ref.read(localeProvider.notifier).setLanguageCode(chosen);
+    final apiLang = chosen == PlatformLocaleService.systemCode
+        ? PlatformLocaleService.defaultFallbackCode
+        : chosen;
     try {
       await ref
           .read(settingsRepositoryProvider)
-          .updateSettings(language: chosen);
+          .updateSettings(language: apiLang);
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -351,11 +421,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settingsAsync = ref.watch(userSettingsProvider);
     final themePreference = ref.watch(themePreferenceProvider);
     final colorPreset = ref.watch(colorPresetProvider);
-    final locale = ref.watch(localeProvider);
+    final languageCode = ref.watch(localeProvider);
+    final deviceLanguages = ref.watch(deviceLanguagesProvider).valueOrNull;
     final colors = context.appColors;
+    final l10n = context.l10n;
+    final activeOsLangCode = Localizations.localeOf(context).languageCode;
+    final languageSubtitle = languageCode == PlatformLocaleService.systemCode
+        ? l10n.systemDefaultActive(
+            PlatformLocaleService.resolveDisplayName(
+              activeOsLangCode,
+              deviceLanguages,
+            ),
+          )
+        : PlatformLocaleService.resolveDisplayName(
+            languageCode,
+            deviceLanguages,
+          );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile & Settings')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -407,77 +491,74 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     OutlinedButton.icon(
                       onPressed: _editProfileSheet,
                       icon: const Icon(LucideIcons.userPen, size: 16),
-                      label: const Text('Edit Profile & Photo'),
+                      label: Text(l10n.editProfilePhoto),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _SectionLabel('Learning & Personalization'),
+            _SectionLabel(l10n.sectionLearning),
             Card(
               child: Column(
                 children: [
                   _SettingsNavTile(
                     icon: LucideIcons.sparkles,
                     iconColor: colors.brandTeal,
-                    title: 'Learning Preferences',
-                    subtitle: 'Pace, teaching style & focus area',
+                    title: l10n.learningPreferences,
+                    subtitle: l10n.learningPreferencesSubtitle,
                     onTap: () => context.push('/preferences'),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.history,
                     iconColor: colors.actionBlue,
-                    title: 'Watched Videos',
+                    title: l10n.watchedVideos,
                     onTap: () => context.push('/watched-videos'),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.award,
                     iconColor: colors.streak,
-                    title: 'Certificates',
+                    title: l10n.certificates,
                     onTap: () => context.push('/certificates'),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _SectionLabel('Appearance & Language'),
+            _SectionLabel(l10n.sectionAppearance),
             Card(
               child: Column(
                 children: [
                   _SettingsNavTile(
                     icon: themePreference.icon,
                     iconColor: colors.actionBlue,
-                    title: 'Theme',
-                    subtitle: themePreference.label,
+                    title: l10n.themeTitle,
+                    subtitle: _themeLabel(context, themePreference),
                     onTap: () => _openThemeSheet(themePreference),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.palette,
                     iconColor: colors.brandTeal,
-                    title: 'Color Presets',
-                    subtitle: colorPreset.label,
+                    title: l10n.colorPresetsTitle,
+                    subtitle: _colorPresetLabel(context, colorPreset),
                     onTap: () => _openColorPresetSheet(colorPreset),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.languages,
                     iconColor: colors.actionBlue,
-                    title: 'App Language',
-                    subtitle:
-                        LocaleNotifier.supportedLanguages[locale
-                            .languageCode] ??
-                        locale.languageCode,
-                    onTap: () => _openLanguageSheet(locale.languageCode),
+                    title: l10n.appLanguageTitle,
+                    subtitle: languageSubtitle,
+                    onTap: () => _openLanguageSheet(languageCode),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _SectionLabel('Notifications & Security'),
+            _SectionLabel(l10n.sectionNotificationsSecurity),
             settingsAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (_, _) => const SizedBox.shrink(),
@@ -485,7 +566,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     SwitchListTile(
-                      title: const Text('Email notifications'),
+                      title: Text(l10n.emailNotifications),
                       value: s.emailNotifications,
                       onChanged: (val) async {
                         await ref
@@ -496,7 +577,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(),
                     SwitchListTile(
-                      title: const Text('Push notifications'),
+                      title: Text(l10n.pushNotifications),
                       value: s.pushNotifications,
                       onChanged: (val) async {
                         await ref
@@ -507,7 +588,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(),
                     SwitchListTile(
-                      title: const Text('Course updates'),
+                      title: Text(l10n.courseUpdates),
                       value: s.courseUpdates,
                       onChanged: (val) async {
                         await ref
@@ -518,7 +599,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(),
                     SwitchListTile(
-                      title: const Text('Discussion replies'),
+                      title: Text(l10n.discussionReplies),
                       value: s.discussionReplies,
                       onChanged: (val) async {
                         await ref
@@ -529,7 +610,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(),
                     SwitchListTile(
-                      title: const Text('Two-factor authentication'),
+                      title: Text(l10n.twoFactorAuth),
                       value: s.twoFactorAuth,
                       onChanged: (val) async {
                         await ref
@@ -540,7 +621,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(),
                     SwitchListTile(
-                      title: const Text('Login alerts'),
+                      title: Text(l10n.loginAlerts),
                       value: s.loginAlerts,
                       onChanged: (val) async {
                         await ref
@@ -553,7 +634,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _SettingsNavTile(
                       icon: LucideIcons.lock,
                       iconColor: colors.actionBlue,
-                      title: 'Change Password',
+                      title: l10n.changePassword,
                       onTap: _changePasswordSheet,
                     ),
                   ],
@@ -561,50 +642,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _SectionLabel('Support & Resources'),
+            _SectionLabel(l10n.sectionSupport),
             Card(
               child: Column(
                 children: [
                   _SettingsNavTile(
                     icon: LucideIcons.lifeBuoy,
                     iconColor: colors.brandTeal,
-                    title: 'Contact Support',
-                    subtitle: 'Send a message to the support team',
+                    title: l10n.contactSupport,
+                    subtitle: l10n.contactSupportSubtitle,
                     onTap: _contactSupportSheet,
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.bookOpenCheck,
                     iconColor: colors.actionBlue,
-                    title: 'Platform Documentation',
+                    title: l10n.platformDocs,
                     onTap: () => context.push('/docs'),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.flag,
                     iconColor: colors.warning,
-                    title: 'Report an Issue',
+                    title: l10n.reportIssue,
                     onTap: () => context.push('/report'),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _SectionLabel('Legal & About'),
+            _SectionLabel(l10n.sectionLegal),
             Card(
               child: Column(
                 children: [
                   _SettingsNavTile(
                     icon: LucideIcons.shieldCheck,
                     iconColor: colors.brandTeal,
-                    title: 'Privacy Policy',
+                    title: l10n.privacyPolicy,
                     onTap: () => LegalSheets.showPrivacyPolicy(context),
                   ),
                   const Divider(),
                   _SettingsNavTile(
                     icon: LucideIcons.fileText,
                     iconColor: colors.actionBlue,
-                    title: 'Terms & Conditions',
+                    title: l10n.termsConditions,
                     onTap: () => LegalSheets.showTermsAndConditions(context),
                   ),
                   const Divider(),
@@ -622,7 +703,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: colors.textMuted,
                       ),
                     ),
-                    title: const Text('App Version'),
+                    title: Text(l10n.appVersion),
                     trailing: Text(
                       AppMeta.versionLabel,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -638,13 +719,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             OutlinedButton.icon(
               onPressed: () => ref.read(authProvider.notifier).logout(),
               icon: const Icon(LucideIcons.logOut, size: 18),
-              label: const Text('Sign Out'),
+              label: Text(l10n.signOut),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(
               onPressed: _confirmDeleteAccountSheet,
               style: TextButton.styleFrom(foregroundColor: colors.error),
-              child: const Text('Delete Account'),
+              child: Text(l10n.deleteAccount),
             ),
           ],
         ),
@@ -967,7 +1048,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                       LucideIcons.trash2,
                                       size: 16,
                                     ),
-                                    label: const Text('Remove'),
+                                    label: Text(context.l10n.removePhoto),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.md),
@@ -980,7 +1061,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                       LucideIcons.upload,
                                       size: 16,
                                     ),
-                                    label: const Text('Upload'),
+                                    label: Text(context.l10n.uploadPhoto),
                                   ),
                                 ),
                               ],
@@ -1027,8 +1108,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                     v,
                                     'First name',
                                   ),
-                              decoration: const InputDecoration(
-                                labelText: 'First name',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.firstName,
                               ),
                             ),
                           ),
@@ -1043,8 +1124,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                     v,
                                     'Last name',
                                   ),
-                              decoration: const InputDecoration(
-                                labelText: 'Last name',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.lastName,
                               ),
                             ),
                           ),
@@ -1056,9 +1137,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                         enabled: !_isSaving,
                         keyboardType: TextInputType.emailAddress,
                         validator: ValidationRules.validateEmail,
-                        decoration: const InputDecoration(
-                          labelText: 'Email address',
-                          prefixIcon: Icon(LucideIcons.mail, size: 18),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.emailAddress,
+                          prefixIcon: const Icon(LucideIcons.mail, size: 18),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -1096,7 +1177,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                       onPressed: _isSaving
                           ? null
                           : () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -1112,7 +1193,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Save Changes'),
+                          : Text(context.l10n.saveChanges),
                     ),
                   ),
                 ],
