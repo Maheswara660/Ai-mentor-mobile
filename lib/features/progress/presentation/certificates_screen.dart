@@ -32,49 +32,22 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
     final confirmedName = await showAppBottomSheet<String>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xs,
-          AppSpacing.xl,
-          AppSpacing.xl,
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Certificate Name Verification',
+        subtitle:
+            'Confirm the name to print on your certificate for "${item.courseTitle}".',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: TextField(
+            controller: nameController,
+            decoration: const InputDecoration(labelText: 'Full Name'),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: SheetTitleHeader(
-                title: 'Certificate Name Verification',
-                subtitle:
-                    'Confirm the name to print on your certificate for "${item.courseTitle}".',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'Full Name'),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(sheetCtx),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () =>
-                        Navigator.pop(sheetCtx, nameController.text.trim()),
-                    child: const Text('Generate PDF'),
-                  ),
-                ),
-              ],
-            ),
-          ],
+        footer: Material3SheetFooter(
+          cancelLabel: 'Cancel',
+          onCancel: () => Navigator.pop(sheetCtx),
+          confirmLabel: 'Generate PDF',
+          onConfirm: () => Navigator.pop(sheetCtx, nameController.text.trim()),
         ),
       ),
     );
@@ -84,19 +57,19 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
     setState(() => _downloadingCourseId = item.courseId);
     try {
-      final bytes =
-          await ref.read(progressRepositoryProvider).downloadCertificatePdf(
-                courseId: item.courseId,
-                enteredName: confirmedName,
-              );
+      final bytes = await ref
+          .read(progressRepositoryProvider)
+          .downloadCertificatePdf(
+            courseId: item.courseId,
+            enteredName: confirmedName,
+          );
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/Certificate_${item.courseId}.pdf');
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text: 'AI Mentor Certificate: ${item.courseTitle}',
-      );
+      await Share.shareXFiles([
+        XFile(file.path),
+      ], text: 'AI Mentor Certificate: ${item.courseTitle}');
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -125,8 +98,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
               return EmptyStateView(
                 icon: LucideIcons.award,
                 title: 'No course certificates yet',
-                subtitle:
-                    'Enroll in a course and complete all lessons to unlock verified PDF certificates.',
+                subtitle: 'Enroll in a course and complete all lessons to unlock verified PDF certificates.',
                 actionLabel: 'Browse Courses',
                 onAction: () => context.go('/courses'),
               );
@@ -148,7 +120,9 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                         children: [
                           _StatColumn('Enrolled', '${overview.totalEnrolled}'),
                           _StatColumn(
-                              'Earned', '${overview.certificatesEarned}'),
+                            'Earned',
+                            '${overview.certificatesEarned}',
+                          ),
                           _StatColumn('In Progress', '${overview.inProgress}'),
                         ],
                       ),
@@ -178,8 +152,9 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                                 Expanded(
                                   child: Text(
                                     course.courseTitle,
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
                                   ),
                                 ),
                               ],
@@ -202,7 +177,10 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                                 onPressed: downloading
                                     ? null
                                     : () => _downloadAndShare(course),
-                                icon: const Icon(LucideIcons.download, size: 18),
+                                icon: const Icon(
+                                  LucideIcons.download,
+                                  size: 18,
+                                ),
                                 label: Text(
                                   downloading
                                       ? 'Preparing PDF...'
@@ -211,8 +189,9 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                               )
                             else
                               OutlinedButton(
-                                onPressed: () =>
-                                    context.push('/learning/${course.courseId}'),
+                                onPressed: () => context.push(
+                                  '/learning/${course.courseId}',
+                                ),
                                 child: const Text('Resume Course to Unlock'),
                               ),
                           ],

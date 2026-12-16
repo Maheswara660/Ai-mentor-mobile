@@ -19,23 +19,19 @@ class LegalSheets {
       sections: const [
         (
           heading: '1. Information We Collect',
-          body:
-              'We collect the account information you provide (name, email, bio, and optional profile photo), course enrollments, lesson watch progress, flashcards, community posts, and learning preferences.',
+          body: 'We collect the account information you provide (name, email, bio, and optional profile photo), course enrollments, lesson watch progress, flashcards, community posts, and learning preferences.',
         ),
         (
           heading: '2. How We Use Your Data',
-          body:
-              'Your data is used strictly to deliver personalized AI Mentor tutoring, sync progress across sessions, generate requested AI voiceover lessons and certificates, and secure your account.',
+          body: 'Your data is used strictly to deliver personalized AI Mentor tutoring, sync progress across sessions, generate requested AI voiceover lessons and certificates, and secure your account.',
         ),
         (
           heading: '3. Storage & Security',
-          body:
-              'Authentication tokens are stored in encrypted device storage (Keychain on iOS / EncryptedSharedPreferences on Android) and transmitted over authenticated API requests.',
+          body: 'Authentication tokens are stored in encrypted device storage (Keychain on iOS / EncryptedSharedPreferences on Android) and transmitted over authenticated API requests.',
         ),
         (
           heading: '4. Your Controls & Deletion',
-          body:
-              'You can update or delete your profile photo, change learning preferences, or permanently delete your account and associated learning records at any time from Settings.',
+          body: 'You can update or delete your profile photo, change learning preferences, or permanently delete your account and associated learning records at any time from Settings.',
         ),
       ],
     );
@@ -50,23 +46,19 @@ class LegalSheets {
       sections: const [
         (
           heading: '1. Account & Eligibility',
-          body:
-              'You are responsible for maintaining the confidentiality of your sign-in credentials and for activity under your AI Mentor account.',
+          body: 'You are responsible for maintaining the confidentiality of your sign-in credentials and for activity under your AI Mentor account.',
         ),
         (
           heading: '2. Course Access & Certificates',
-          body:
-              'Enrolled free and purchased courses grant personal, non-transferable learning access. Course completion certificates reflect your recorded progress.',
+          body: 'Enrolled free and purchased courses grant personal, non-transferable learning access. Course completion certificates reflect your recorded progress.',
         ),
         (
           heading: '3. AI Mentor & Generated Media',
-          body:
-              'AI Mentor responses, code explanations, flashcards, and generated video lessons are educational aids. Always review code and guidance before using them in production.',
+          body: 'AI Mentor responses, code explanations, flashcards, and generated video lessons are educational aids. Always review code and guidance before using them in production.',
         ),
         (
           heading: '4. Community Standards',
-          body:
-              'Keep discussions respectful and constructive. Abusive posts or spam may be reported and moderated under platform community guidelines.',
+          body: 'Keep discussions respectful and constructive. Abusive posts or spam may be reported and moderated under platform community guidelines.',
         ),
       ],
     );
@@ -91,10 +83,12 @@ class LegalSheets {
         final rawNavPadding = math.max(outerNavPadding, sheetNavPadding);
         final isGesture =
             outerIsGesture || ScreenInsets.isGestureNavigation(sheetCtx);
-        final navPadding =
-            isGesture ? math.min(rawNavPadding, 14.0) : rawNavPadding;
-        final footerBottomPadding =
-            isGesture ? AppSpacing.sm + navPadding : AppSpacing.lg + navPadding;
+        final navPadding = isGesture
+            ? math.min(rawNavPadding, 14.0)
+            : rawNavPadding;
+        final footerBottomPadding = isGesture
+            ? AppSpacing.sm + navPadding
+            : AppSpacing.lg + navPadding;
         return DraggableScrollableSheet(
           initialChildSize: 0.72,
           minChildSize: 0.45,
@@ -110,38 +104,41 @@ class LegalSheets {
                   AppSpacing.md,
                 ),
                 child: Center(
-                  child: SheetTitleHeader(
-                    title: title,
-                    subtitle: updatedLabel,
-                  ),
+                  child: SheetTitleHeader(title: title, subtitle: updatedLabel),
                 ),
               ),
               const Divider(),
               Expanded(
                 child: ListView.separated(
                   controller: scrollController,
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   itemCount: sections.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (_, idx) {
                     final section = sections[idx];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          section.heading,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          section.body,
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: colors.textMuted,
-                                  ),
-                        ),
-                      ],
+                    return Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: colors.altSurface,
+                        borderRadius: BorderRadius.circular(AppRadii.lg),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            section.heading,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            section.body,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: colors.textMuted),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -179,10 +176,8 @@ class LegalLinksRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: colors.actionBlue,
-          fontWeight: FontWeight.w600,
-        );
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: colors.actionBlue, fontWeight: FontWeight.w600);
 
     return Wrap(
       alignment: WrapAlignment.center,

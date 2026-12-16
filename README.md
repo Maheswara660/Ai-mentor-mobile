@@ -30,7 +30,7 @@
     <img src="https://img.shields.io/badge/Razorpay-%26_Stripe-0C2451?style=for-the-badge&logo=razorpay&logoColor=white" alt="Razorpay and Stripe" />
     <img src="https://img.shields.io/badge/Android-API_21%2B-3DDC84?style=for-the-badge&logo=android&logoColor=111" alt="Android API 21+" />
     <img src="https://img.shields.io/badge/iOS-Supported-000000?style=for-the-badge&logo=apple&logoColor=white" alt="iOS Supported" />
-    <img src="https://img.shields.io/badge/Version-v0.1-0D9488?style=for-the-badge" alt="Version v0.1" />
+    <img src="https://img.shields.io/badge/Version-v0.1.1-0D9488?style=for-the-badge" alt="Version v0.1.1" />
   </p>
 </div>
 
@@ -122,7 +122,8 @@
 - Analytics dashboard, study session logging, watched-video history, calendar study tasks, and downloadable/shareable PDF **Certificates**
 - Global and per-course **Community Discussions** with sorting, replies, editing, and content reporting
 - Real-time notifications screen synced to native **Android / iOS system tray notifications**
-- Light/Dark/System themes, localization selector, gesture-navigation adaptive safe-area insets, Edit Profile with photo upload/removal, Change Password, Learning Preferences, Contact Support, Documentation, and Report an Issue
+- Light, Dark, AMOLED Black, and System themes paired with 7 Material 3 Color Presets (`Default`, `Ocean Indigo`, `Emerald Mint`, `Sunset Coral`, `Royal Violet`, `Crimson Rose`, and `Amber Gold`)
+- Multi-language selector, gesture-navigation adaptive safe-area insets, Edit Profile with photo upload/removal, Change Password, Learning Preferences, Contact Support, Documentation, and Report an Issue
 
 ## Architecture
 
@@ -155,7 +156,7 @@ Flutter Mobile App (Android / iOS)
 | State & Navigation      | `flutter_riverpod`, `go_router`                                                                                                                     |
 | Networking & Storage    | `dio`, `flutter_secure_storage`, `shared_preferences`, `connectivity_plus`                                                                          |
 | Media & UI              | `chewie`, `video_player`, `fl_chart`, `cached_network_image`, `google_fonts`, `lucide_icons_flutter`, `image_picker`, `share_plus`, `path_provider` |
-| Auth, Payments & System | `firebase_core`, `firebase_auth`, `google_sign_in`, `razorpay_flutter`, `url_launcher`, `flutter_local_notifications`, `intl`                       |
+| Auth, Payments & System | `firebase_core`, `firebase_auth`, `google_sign_in`, `razorpay_flutter`, `url_launcher`, `flutter_local_notifications`, `intl` |
 | CI / Automation         | GitHub Actions (`.github/workflows/build.yml`) for Flutter tests, Android APK/AAB, and iOS IPA                                                      |
 
 ## Repository structure
@@ -198,32 +199,56 @@ Install the following before building locally:
 - **Flutter SDK** (`stable`, Dart `^3.14.0`) — verify with `flutter doctor`
 - **Android Studio / Android SDK** (API 21+, JDK 17) for Android builds
 - **Xcode & CocoaPods** (macOS only) for iOS Simulator and `.ipa` builds
-- Running instance of the [UptoSkills AI Mentor backend](https://github.com/Deepak3699/Ai_Mentor) (PostgreSQL, User API, and optional Python AI service)
+- Running instance of the [UptoSkills AI Mentor Web & Backend](https://github.com/akash-gupta343/Ai_Mentor) (PostgreSQL, Node.js User API, and optional Python AI service)
+
+## Repositories (`akash-gupta343`)
+
+Both repositories are hosted under [https://github.com/akash-gupta343](https://github.com/akash-gupta343):
+
+| Project | Repository | Role |
+| --- | --- | --- |
+| **Website & Backend** | [`akash-gupta343/Ai_Mentor`](https://github.com/akash-gupta343/Ai_Mentor) | React web platform, Node.js/Express API (`backend/`), PostgreSQL schema, and Python FastAPI AI service |
+| **Mobile App (This Repo)** | [`akash-gupta343/Ai-mentor-mobile`](https://github.com/akash-gupta343/Ai-mentor-mobile) | Official Flutter mobile application for Android & iOS |
 
 ## Quick start
 
-### 1. Clone and install dependencies
+### 1. Set up the Backend & Website (`Ai_Mentor`)
+
+Clone the companion web & backend repository, configure PostgreSQL + environment variables, and start the backend API:
 
 ```bash
-git clone https://github.com/Deepak3699/Ai_Mentor.git
-flutter pub get
-
-# Use this repo if first repo not updated regularly
 git clone https://github.com/akash-gupta343/Ai_Mentor.git
+cd Ai_Mentor/backend
+npm install
+# Configure .env (DATABASE_URL / PG*, JWT_SECRET, PORT=5050, optional Stripe/Razorpay/Firebase keys)
+npm start
+```
+
+_(On macOS, running the User API on port `5050` avoids conflict with AirPlay Receiver on port `5000`. Optionally start the Python FastAPI AI service in `Ai_Mentor` on port `8000` for AI lesson generation and chat.)_
+
+### 2. Clone and set up the Flutter Mobile App (`Ai-mentor-mobile`)
+
+```bash
+git clone https://github.com/akash-gupta343/Ai-mentor-mobile.git
+cd Ai-mentor-mobile
 flutter pub get
 ```
 
-_(For iOS builds, also install CocoaPods dependencies: `cd ios && pod install && cd ..`.)_
+_(For iOS builds on macOS, also install CocoaPods dependencies: `cd ios && pod install && cd ..`.)_
 
-### 2. Run on Android Emulator or iOS Simulator
+### 3. Run on Android Emulator, Physical Device, or iOS Simulator
 
-Start the AI Mentor backend (`npm start` in `backend/`) and AI service, then launch the mobile app pointing to your backend URL:
+With the backend running on port `5050`, launch the Flutter client pointing to your local API host:
 
 ```bash
-# Android Emulator (backend running on port 5050)
+# Android Emulator (10.0.2.2 maps to host loopback)
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5050
 
-# iOS Simulator (backend running on port 5050)
+# Physical Android device over USB
+adb reverse tcp:5050 tcp:5050
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5050
+
+# iOS Simulator
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5050
 ```
 
@@ -293,7 +318,8 @@ See [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) for the complete GitH
 - [`.github/ISSUE_TEMPLATE/bug_report.md`](./.github/ISSUE_TEMPLATE/bug_report.md): mobile bug report template
 - [`.github/ISSUE_TEMPLATE/feature_request.md`](./.github/ISSUE_TEMPLATE/feature_request.md): mobile feature request template
 - [`.github/CODE_OF_CONDUCT.md`](./.github/CODE_OF_CONDUCT.md): community standards
-- [AI Mentor Web & Backend Platform](https://github.com/Deepak3699/Ai_Mentor): companion React web apps, Node.js APIs, and Python AI service
+- [AI Mentor Mobile Repository](https://github.com/akash-gupta343/Ai-mentor-mobile): official Flutter client repository for Android & iOS
+- [AI Mentor Web & Backend Platform](https://github.com/akash-gupta343/Ai_Mentor): companion React web apps, Node.js APIs, and Python AI service
 
 ## Contributing
 
@@ -301,4 +327,4 @@ Contributions should use a focused branch and pull request against `main` or `ma
 
 ## Project context
 
-**AI Mentor** is a product of **UptoSkills** (`com.uptoskills.ai_mentor`). This mobile client accompanies the [UptoSkills AI Mentor web and AI platform](https://github.com/Deepak3699/Ai_Mentor).
+**AI Mentor** is a product of **UptoSkills** (`com.uptoskills.ai_mentor`). This mobile client ([`Ai-mentor-mobile`](https://github.com/akash-gupta343/Ai-mentor-mobile)) accompanies the [UptoSkills AI Mentor web and backend platform](https://github.com/akash-gupta343/Ai_Mentor).

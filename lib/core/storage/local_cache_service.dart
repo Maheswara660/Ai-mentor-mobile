@@ -15,6 +15,7 @@ class LocalCacheService {
   final SharedPreferences _prefs;
 
   static const String _themeModeKey = 'ai_mentor_theme_mode';
+  static const String _colorPresetKey = 'ai_mentor_color_preset';
   static const String _localeKey = 'ai_mentor_locale_code';
   static const String _prefsSkippedKey = 'ai_mentor_preferences_skipped';
   static const String _surfacedNotifIdsKey = 'ai_mentor_surfaced_notif_ids';
@@ -31,10 +32,14 @@ class LocalCacheService {
   Future<void> setThemeModeName(String mode) =>
       _prefs.setString(_themeModeKey, mode);
 
+  String? getColorPresetName() => _prefs.getString(_colorPresetKey);
+
+  Future<void> setColorPresetName(String preset) =>
+      _prefs.setString(_colorPresetKey, preset);
+
   String? getLocaleCode() => _prefs.getString(_localeKey);
 
-  Future<void> setLocaleCode(String code) =>
-      _prefs.setString(_localeKey, code);
+  Future<void> setLocaleCode(String code) => _prefs.setString(_localeKey, code);
 
   bool getPreferencesSkipped() => _prefs.getBool(_prefsSkippedKey) ?? false;
 
@@ -57,10 +62,7 @@ class LocalCacheService {
       if (decoded is! Map<String, dynamic>) return null;
       final cachedAt = DateTime.tryParse(decoded['cachedAt'] as String? ?? '');
       if (cachedAt == null) return null;
-      return CachedEntry<dynamic>(
-        data: decoded['data'],
-        cachedAt: cachedAt,
-      );
+      return CachedEntry<dynamic>(data: decoded['data'], cachedAt: cachedAt);
     } catch (_) {
       return null;
     }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ai_mentor/core/constants/app_constants.dart';
 import 'package:ai_mentor/core/providers/core_providers.dart';
+import 'package:ai_mentor/core/theme/app_colors.dart';
 import 'package:ai_mentor/core/theme/app_theme.dart';
 import 'package:ai_mentor/core/widgets/system_bars.dart';
 import 'package:ai_mentor/features/auth/models/user_model.dart';
@@ -101,6 +102,18 @@ class _StubSettingsRepo extends SettingsRepository {
   _StubSettingsRepo() : super(Dio());
 
   @override
+  Future<void> updateSettings({
+    bool? emailNotifications,
+    bool? pushNotifications,
+    bool? courseUpdates,
+    bool? discussionReplies,
+    bool? twoFactorAuth,
+    bool? loginAlerts,
+    String? theme,
+    String? language,
+  }) async {}
+
+  @override
   Future<UserModel> updateProfile({
     String? firstName,
     String? lastName,
@@ -125,235 +138,243 @@ class _StubSettingsRepo extends SettingsRepository {
 }
 
 void main() {
-  testWidgets('DashboardScreen renders KPI cards, hero banner, and quick actions',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    final snapshot = DashboardSnapshot(
-      catalog: const [
-        CourseSummary(
-          id: 1,
-          title: 'Python For AI',
-          category: 'AI',
-          level: 'Beginner',
-          lessonsCount: 12,
-          priceValue: 0,
-        ),
-      ],
-      myCourses: const [
-        CourseSummary(
-          id: 1,
-          title: 'Python For AI',
-          category: 'AI',
-          level: 'Beginner',
-          lessonsCount: 12,
-          priceValue: 0,
-        ),
-      ],
-      analytics: AnalyticsSummary(
-        attendance: 92,
-        avgMarks: 88,
-        dailyHours: 1.5,
-        totalCourses: 1,
-        completedCourses: 0,
-        totalHours: 14.5,
-        daysStudied: 6,
-        studySessions: [
-          StudySessionPoint(date: DateTime.now(), hours: 1.5),
-        ],
-        certificatesCount: 1,
-      ),
-      certificates: const CertificatesOverview(
-        totalEnrolled: 1,
-        completed: 1,
-        certificatesEarned: 1,
-        inProgress: 0,
-        courses: [],
-      ),
-      tasks: const [
-        CalendarTaskModel(
-          id: 't1',
-          date: '2026-12-08',
-          text: 'Review NumPy broadcasting',
-          status: 'Upcoming',
-        ),
-      ],
-      totalCoursesCount: 1,
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authProvider.overrideWith(_SignedInAuthNotifier.new),
-          unreadNotificationsCountProvider.overrideWith((_) async => 2),
-          dashboardProvider.overrideWith((_) async => snapshot),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const DashboardScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Python For AI'), findsAtLeastNWidgets(1));
-    expect(find.text('14.5'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Quick Actions'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Quick Actions'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Review NumPy broadcasting'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Review NumPy broadcasting'), findsOneWidget);
-  });
-
-  testWidgets('AiMentorChatScreen shows deep-link action button for returned route',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          mentorProvider.overrideWith(_StubMentorNotifier.new),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const AiMentorChatScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Browse Courses'), findsOneWidget);
-  });
-
-  testWidgets('FlashcardStudyScreen displays prompt and flips to reveal answer',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          studyToolsRepositoryProvider.overrideWithValue(_StubStudyToolsRepo()),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const FlashcardStudyScreen(courseId: 1, lessonId: 10),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('What is Gradient Descent?'), findsOneWidget);
-    await tester.tap(find.text('What is Gradient Descent?'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('An iterative optimization algorithm minimizing loss.'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets(
-      'SettingsScreen displays v0.1, legal links, updated profile & password sheets, and omits repo link',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    'DashboardScreen renders KPI cards, hero banner, and quick actions',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authProvider.overrideWith(_SignedInAuthNotifier.new),
-          settingsRepositoryProvider.overrideWithValue(_StubSettingsRepo()),
-          userSettingsProvider.overrideWith(
-            (_) async => const UserSettingsModel(),
+      final snapshot = DashboardSnapshot(
+        catalog: const [
+          CourseSummary(
+            id: 1,
+            title: 'Python For AI',
+            category: 'AI',
+            level: 'Beginner',
+            lessonsCount: 12,
+            priceValue: 0,
           ),
         ],
-        child: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(800, 600),
-            viewPadding: EdgeInsets.only(top: 44, bottom: 48),
-            padding: EdgeInsets.only(top: 44, bottom: 48),
+        myCourses: const [
+          CourseSummary(
+            id: 1,
+            title: 'Python For AI',
+            category: 'AI',
+            level: 'Beginner',
+            lessonsCount: 12,
+            priceValue: 0,
           ),
+        ],
+        analytics: AnalyticsSummary(
+          attendance: 92,
+          avgMarks: 88,
+          dailyHours: 1.5,
+          totalCourses: 1,
+          completedCourses: 0,
+          totalHours: 14.5,
+          daysStudied: 6,
+          studySessions: [StudySessionPoint(date: DateTime.now(), hours: 1.5)],
+          certificatesCount: 1,
+        ),
+        certificates: const CertificatesOverview(
+          totalEnrolled: 1,
+          completed: 1,
+          certificatesEarned: 1,
+          inProgress: 0,
+          courses: [],
+        ),
+        tasks: const [
+          CalendarTaskModel(
+            id: 't1',
+            date: '2026-12-08',
+            text: 'Review NumPy broadcasting',
+            status: 'Upcoming',
+          ),
+        ],
+        totalCoursesCount: 1,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            unreadNotificationsCountProvider.overrideWith((_) async => 2),
+            dashboardProvider.overrideWith((_) async => snapshot),
+          ],
           child: MaterialApp(
             theme: AppTheme.light(),
-            home: const SettingsScreen(),
+            home: const DashboardScreen(),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Edit Profile & Photo'));
-    await tester.pumpAndSettle();
-    expect(find.text('Edit Profile'), findsOneWidget);
-    expect(find.byTooltip('Close'), findsNothing);
-    expect(find.text('Remove'), findsOneWidget);
-    expect(find.text('Upload'), findsOneWidget);
-    expect(find.text('Save Changes'), findsOneWidget);
-    final saveRect = tester.getRect(find.text('Save Changes'));
-    expect(saveRect.bottom <= 600 - 48, isTrue);
+      expect(find.text('Python For AI'), findsAtLeastNWidgets(1));
+      expect(find.text('14.5'), findsOneWidget);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'First name'),
-      'Updated',
-    );
-    await tester.tap(find.text('Save Changes'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.text('Updated Sharma'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Quick Actions'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Quick Actions'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text(AppMeta.versionLabel),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('v0.1'), findsOneWidget);
-    expect(find.text('Privacy Policy'), findsOneWidget);
-    expect(find.text('Terms & Conditions'), findsOneWidget);
-    expect(find.text('Open Source Repository'), findsNothing);
-    expect(find.text('Contact Support'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Review NumPy broadcasting'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Review NumPy broadcasting'), findsOneWidget);
+    },
+  );
 
-    await tester.ensureVisible(find.text('Privacy Policy'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Privacy Policy'));
-    await tester.pumpAndSettle();
-    expect(find.text('Understood'), findsOneWidget);
-    final understoodRect = tester.getRect(find.text('Understood'));
-    expect(understoodRect.bottom <= 600 - 48, isTrue);
-    await tester.tap(find.text('Understood'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'AiMentorChatScreen shows deep-link action button for returned route',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
 
-    await tester.scrollUntilVisible(
-      find.text('Change Password'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Change Password'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Change Password'));
-    await tester.pumpAndSettle();
-    expect(find.text('Confirm new password'), findsOneWidget);
-    expect(find.text('One uppercase letter (A-Z)'), findsOneWidget);
-    expect(find.text('Update Password'), findsOneWidget);
-  });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            mentorProvider.overrideWith(_StubMentorNotifier.new),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const AiMentorChatScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-  testWidgets('CoursesScreen filter sheet scrolls cleanly without overflow',
-      (WidgetTester tester) async {
+      expect(find.text('Browse Courses'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FlashcardStudyScreen displays prompt and flips to reveal answer',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            studyToolsRepositoryProvider.overrideWithValue(
+              _StubStudyToolsRepo(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const FlashcardStudyScreen(courseId: 1, lessonId: 10),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('What is Gradient Descent?'), findsOneWidget);
+      await tester.tap(find.text('What is Gradient Descent?'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('An iterative optimization algorithm minimizing loss.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'SettingsScreen displays v0.1.1, legal links, updated profile & password sheets, and omits repo link',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            settingsRepositoryProvider.overrideWithValue(_StubSettingsRepo()),
+            userSettingsProvider.overrideWith(
+              (_) async => const UserSettingsModel(),
+            ),
+          ],
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(800, 600),
+              viewPadding: EdgeInsets.only(top: 44, bottom: 48),
+              padding: EdgeInsets.only(top: 44, bottom: 48),
+            ),
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const SettingsScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Edit Profile & Photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsNothing);
+      expect(find.text('Remove'), findsOneWidget);
+      expect(find.text('Upload'), findsOneWidget);
+      expect(find.text('Save Changes'), findsOneWidget);
+      final saveRect = tester.getRect(find.text('Save Changes'));
+      expect(saveRect.bottom <= 600 - 48, isTrue);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'First name'),
+        'Updated',
+      );
+      await tester.tap(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Updated Sharma'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text(AppMeta.versionLabel),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('v0.1.1'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Terms & Conditions'), findsOneWidget);
+      expect(find.text('Open Source Repository'), findsNothing);
+      expect(find.text('Contact Support'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Privacy Policy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Privacy Policy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Understood'), findsOneWidget);
+      final understoodRect = tester.getRect(find.text('Understood'));
+      expect(understoodRect.bottom <= 600 - 48, isTrue);
+      await tester.tap(find.text('Understood'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Change Password'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Change Password'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change Password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm new password'), findsOneWidget);
+      expect(find.text('One uppercase letter (A-Z)'), findsOneWidget);
+      expect(find.text('Update Password'), findsOneWidget);
+    },
+  );
+
+  testWidgets('CoursesScreen filter sheet scrolls cleanly without overflow', (
+    WidgetTester tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -399,8 +420,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ScreenInsets reads statusBarHeight and navigationBarHeight',
-      (WidgetTester tester) async {
+  testWidgets('ScreenInsets reads statusBarHeight and navigationBarHeight', (
+    WidgetTester tester,
+  ) async {
     late double topHeight;
     late double bottomHeight;
 
@@ -423,166 +445,400 @@ void main() {
     expect(bottomHeight, 34);
   });
 
-  testWidgets('ScreenInsets detects gesture mode and avoids double bottom padding',
-      (WidgetTester tester) async {
-    late bool threeButtonIsGesture;
-    late bool androidGestureIsGesture;
-    late double gestureSheetPad;
-    late EdgeInsets safeConsumedListPad;
+  testWidgets(
+    'ScreenInsets detects gesture mode and avoids double bottom padding',
+    (WidgetTester tester) async {
+      late bool threeButtonIsGesture;
+      late bool androidGestureIsGesture;
+      late double gestureSheetPad;
+      late EdgeInsets safeConsumedListPad;
 
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          viewPadding: EdgeInsets.only(top: 24, bottom: 48),
-          padding: EdgeInsets.only(top: 24, bottom: 48),
-        ),
-        child: Builder(
-          builder: (context) {
-            threeButtonIsGesture = ScreenInsets.isGestureNavigation(context);
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-    expect(threeButtonIsGesture, isFalse);
-
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          viewPadding: EdgeInsets.only(top: 24, bottom: 24),
-          padding: EdgeInsets.only(top: 24, bottom: 0),
-          systemGestureInsets: EdgeInsets.only(left: 20, right: 20, bottom: 24),
-        ),
-        child: Builder(
-          builder: (context) {
-            androidGestureIsGesture = ScreenInsets.isGestureNavigation(context);
-            gestureSheetPad = ScreenInsets.sheetBottomPadding(context);
-            safeConsumedListPad = ScreenInsets.listPadding(context);
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-
-    expect(androidGestureIsGesture, isTrue);
-    expect(gestureSheetPad, 18.0);
-    expect(safeConsumedListPad.bottom, 12.0);
-  });
-
-  testWidgets('Analytics Add Task sheet exposes Cancel button alongside Add Task',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authProvider.overrideWith(_SignedInAuthNotifier.new),
-          analyticsProvider.overrideWith(
-            (_) async => AnalyticsSummary.empty,
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            viewPadding: EdgeInsets.only(top: 24, bottom: 48),
+            padding: EdgeInsets.only(top: 24, bottom: 48),
           ),
-          calendarTasksProvider.overrideWith((_) async => const []),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const AnalyticsScreen(),
+          child: Builder(
+            builder: (context) {
+              threeButtonIsGesture = ScreenInsets.isGestureNavigation(context);
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      expect(threeButtonIsGesture, isFalse);
 
-    await tester.scrollUntilVisible(
-      find.text('Add Task'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Add Task'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add Task'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            viewPadding: EdgeInsets.only(top: 24, bottom: 24),
+            padding: EdgeInsets.only(top: 24, bottom: 0),
+            systemGestureInsets: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              bottom: 24,
+            ),
+          ),
+          child: Builder(
+            builder: (context) {
+              androidGestureIsGesture = ScreenInsets.isGestureNavigation(
+                context,
+              );
+              gestureSheetPad = ScreenInsets.sheetBottomPadding(context);
+              safeConsumedListPad = ScreenInsets.listPadding(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
 
-    expect(find.text('Add Study Task'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Add Study Task'), findsNothing);
+      expect(androidGestureIsGesture, isTrue);
+      expect(gestureSheetPad, 18.0);
+      expect(safeConsumedListPad.bottom, 12.0);
+    },
+  );
+
+  testWidgets(
+    'Analytics Add Task sheet exposes Cancel button alongside Add Task',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            analyticsProvider.overrideWith((_) async => AnalyticsSummary.empty),
+            calendarTasksProvider.overrideWith((_) async => const []),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const AnalyticsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Add Task'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Add Task'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Task'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add Study Task'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add Study Task'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Community Post sheet exposes Cancel button alongside Publish Post',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            globalPostsProvider(const (
+              category: 'All Categories',
+              sort: 'latest',
+            )).overrideWith((_) async => const <CommunityPost>[]),
+            courseRoomsProvider.overrideWith((_) async => const []),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const CommunityScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Post'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New Global Discussion'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Publish Post'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('New Global Discussion'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CourseDetailScreen shows Razorpay & Stripe gateway options for paid courses',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      const paidCourse = CourseSummary(
+        id: 99,
+        title: 'Deep Learning Systems',
+        category: 'AI & ML',
+        level: 'Advanced',
+        lessonsCount: 16,
+        priceValue: 499,
+        currency: 'INR',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            courseDetailProvider(99).overrideWith((_) async => paidCourse),
+            courseFeedbackProvider(99).overrideWith((_) async => const []),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const CourseDetailScreen(courseId: 99),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.textContaining('Enroll Now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select Payment Method'), findsOneWidget);
+      expect(find.text('Pay with Razorpay'), findsOneWidget);
+      expect(find.text('Pay with Stripe'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Payment Method'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'SettingsScreen Appearance & Language M3 sheets apply AMOLED Black, Color Presets, and Language with Cancel/Apply',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            settingsRepositoryProvider.overrideWithValue(_StubSettingsRepo()),
+            userSettingsProvider.overrideWith(
+              (_) async => const UserSettingsModel(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Theme'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Theme'));
+      await tester.pumpAndSettle();
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('Color Presets'), findsOneWidget);
+      expect(find.text('App Language'), findsOneWidget);
+
+      // 1. Theme sheet: selecting AMOLED Black and pressing Cancel keeps System Default.
+      await tester.tap(find.text('Theme'));
+      await tester.pumpAndSettle();
+      final sheetFinder = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('AMOLED Black')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('Cancel')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('Apply')),
+        findsOneWidget,
+      );
+      final amoledOption = find.descendant(
+        of: sheetFinder,
+        matching: find.text('AMOLED Black'),
+      );
+      await tester.ensureVisible(amoledOption);
+      await tester.pumpAndSettle();
+      await tester.tap(amoledOption);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: sheetFinder, matching: find.text('Cancel')),
+      );
+      await tester.pumpAndSettle();
+      expect(prefs.getString('ai_mentor_theme_mode'), isNull);
+
+      // Selecting AMOLED Black and pressing Apply persists it.
+      await tester.ensureVisible(find.text('Theme'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Theme'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(amoledOption);
+      await tester.pumpAndSettle();
+      await tester.tap(amoledOption);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: sheetFinder, matching: find.text('Apply')),
+      );
+      await tester.pumpAndSettle();
+      expect(prefs.getString('ai_mentor_theme_mode'), 'amoled');
+      expect(find.text('AMOLED Black'), findsOneWidget);
+
+      // 2. Color Presets sheet: verify 7 presets (6+ curated options including Default, no Material You) and Apply.
+      expect(AppColorPreset.values.length, greaterThanOrEqualTo(6));
+      expect(AppColorPreset.values.length, 7);
+      await tester.ensureVisible(find.text('Color Presets'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Color Presets'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: sheetFinder,
+          matching: find.text(AppColorPreset.defaultBrand.label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('Material You')),
+        findsNothing,
+      );
+      final emeraldOption = find.descendant(
+        of: sheetFinder,
+        matching: find.text('Emerald Mint'),
+      );
+      await tester.ensureVisible(emeraldOption);
+      await tester.pumpAndSettle();
+      await tester.tap(emeraldOption);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: sheetFinder, matching: find.text('Apply')),
+      );
+      await tester.pumpAndSettle();
+      expect(prefs.getString('ai_mentor_color_preset'), 'emeraldMint');
+
+      // 3. App Language sheet exposes Cancel & Apply buttons.
+      await tester.ensureVisible(find.text('App Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('App Language'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('Cancel')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheetFinder, matching: find.text('Apply')),
+        findsOneWidget,
+      );
+      final spanishOption = find.descendant(
+        of: sheetFinder,
+        matching: find.text('Español'),
+      );
+      await tester.ensureVisible(spanishOption);
+      await tester.pumpAndSettle();
+      await tester.tap(spanishOption);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: sheetFinder, matching: find.text('Apply')),
+      );
+      await tester.pumpAndSettle();
+      expect(prefs.getString('ai_mentor_locale_code'), 'es');
+    },
+  );
+
+  test('AMOLED Black & Color Presets style FAB, switches, chips, segmented buttons, and OLED canvas', () {
+    final amoledIndigo = AppTheme.dark(
+      amoled: true,
+      preset: AppColorPreset.oceanIndigo,
+    );
+    final ext = amoledIndigo.extension<AppColors>()!;
+    expect(amoledIndigo.scaffoldBackgroundColor, Colors.black);
+    expect(ext.scaffoldCanvas, Colors.black);
+    expect(ext.inputSurface, Colors.black);
+    expect(ext.actionBlue, const Color(0xFF3B82F6));
+    expect(ext.brandTeal, const Color(0xFF22D3EE));
+    expect(
+      amoledIndigo.floatingActionButtonTheme.backgroundColor,
+      const Color(0xFF3B82F6),
+    );
+    expect(amoledIndigo.progressIndicatorTheme.color, const Color(0xFF3B82F6));
+    expect(amoledIndigo.listTileTheme.selectedColor, const Color(0xFF3B82F6));
+
+    final coralLight = AppTheme.light(preset: AppColorPreset.sunsetCoral);
+    expect(
+      coralLight.floatingActionButtonTheme.backgroundColor,
+      const Color(0xFFEA580C),
+    );
+    expect(coralLight.chipTheme.checkmarkColor, const Color(0xFFEA580C));
+    expect(
+      AppColorPreset.fromStorage('materialYou'),
+      AppColorPreset.defaultBrand,
+    );
   });
 
-  testWidgets('Community Post sheet exposes Cancel button alongside Publish Post',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+  testWidgets(
+    'CommunityScreen Post FAB uses active Color Preset and Sort Discussions sheet uses M3 layout with Cancel and Apply',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authProvider.overrideWith(_SignedInAuthNotifier.new),
-          globalPostsProvider(
-            const (category: 'All Categories', sort: 'latest'),
-          ).overrideWith((_) async => const <CommunityPost>[]),
-          courseRoomsProvider.overrideWith((_) async => const []),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const CommunityScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authProvider.overrideWith(_SignedInAuthNotifier.new),
+            globalPostsProvider(const (
+              category: 'All Categories',
+              sort: 'latest',
+            )).overrideWith((_) async => const <CommunityPost>[]),
+            globalPostsProvider(const (
+              category: 'All Categories',
+              sort: 'popular',
+            )).overrideWith((_) async => const <CommunityPost>[]),
+            courseRoomsProvider.overrideWith((_) async => const []),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(preset: AppColorPreset.crimsonRose),
+            home: const CommunityScreen(),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Post'));
-    await tester.pumpAndSettle();
+      final fabTheme = Theme.of(tester.element(find.text('Post')))
+          .floatingActionButtonTheme;
+      expect(fabTheme.backgroundColor, const Color(0xFFE11D48));
 
-    expect(find.text('New Global Discussion'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Publish Post'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('New Global Discussion'), findsNothing);
-  });
+      await tester.tap(find.byTooltip('Sort posts'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sort Discussions'), findsOneWidget);
+      expect(find.text('Latest'), findsOneWidget);
+      expect(find.text('Popular'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Apply'), findsOneWidget);
 
-  testWidgets('CourseDetailScreen shows Razorpay & Stripe gateway options for paid courses',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    const paidCourse = CourseSummary(
-      id: 99,
-      title: 'Deep Learning Systems',
-      category: 'AI & ML',
-      level: 'Advanced',
-      lessonsCount: 16,
-      priceValue: 499,
-      currency: 'INR',
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authProvider.overrideWith(_SignedInAuthNotifier.new),
-          courseDetailProvider(99).overrideWith((_) async => paidCourse),
-          courseFeedbackProvider(99).overrideWith((_) async => const []),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const CourseDetailScreen(courseId: 99),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.textContaining('Enroll Now'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Select Payment Method'), findsOneWidget);
-    expect(find.text('Pay with Razorpay'), findsOneWidget);
-    expect(find.text('Pay with Stripe'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Select Payment Method'), findsNothing);
-  });
+      await tester.tap(find.text('Popular'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sort Discussions'), findsNothing);
+    },
+  );
 }

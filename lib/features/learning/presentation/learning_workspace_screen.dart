@@ -125,7 +125,9 @@ class _LearningWorkspaceScreenState
           : savedData?.watchHistory?.currentTime,
     );
 
-    ref.read(learningRepositoryProvider).syncCourseProgress(
+    ref
+        .read(learningRepositoryProvider)
+        .syncCourseProgress(
           courseId: widget.courseId,
           currentLesson: {
             'lessonId': lesson.id,
@@ -143,10 +145,7 @@ class _LearningWorkspaceScreenState
     return null;
   }
 
-  Future<void> _initializePlayer(
-    String rawUrl, {
-    double? seekSeconds,
-  }) async {
+  Future<void> _initializePlayer(String rawUrl, {double? seekSeconds}) async {
     _watchSyncTimer?.cancel();
     _disposeVideoControllers();
     final resolved = EnvConfig.resolveMediaUrl(rawUrl);
@@ -216,8 +215,7 @@ class _LearningWorkspaceScreenState
         if (_transcriptText.isNotEmpty) {
           _cues = TranscriptCue.buildFromText(
             _transcriptText,
-            totalDurationSeconds:
-                videoCtrl.value.duration.inSeconds.toDouble(),
+            totalDurationSeconds: videoCtrl.value.duration.inSeconds.toDouble(),
           );
         }
       });
@@ -225,16 +223,16 @@ class _LearningWorkspaceScreenState
       if (!mounted) return;
       setState(() {
         _isInitializingVideo = false;
-        _videoError =
-            'Could not stream this video natively. Try generating an AI Mentor video lesson.';
+        _videoError = 'Could not stream this video natively. Try generating an AI Mentor video lesson.';
       });
     }
   }
 
   Future<void> _loadTranscript(String filename, {required int lessonId}) async {
     try {
-      final text =
-          await ref.read(learningRepositoryProvider).fetchTranscript(filename);
+      final text = await ref
+          .read(learningRepositoryProvider)
+          .fetchTranscript(filename);
       if (!mounted || text.isEmpty) return;
       final durationSec =
           _videoController?.value.duration.inSeconds.toDouble() ?? 90.0;
@@ -245,7 +243,9 @@ class _LearningWorkspaceScreenState
           totalDurationSeconds: durationSec,
         );
       });
-      await ref.read(learningRepositoryProvider).syncCourseProgress(
+      await ref
+          .read(learningRepositoryProvider)
+          .syncCourseProgress(
             courseId: widget.courseId,
             lessonData: {
               'lessonId': lessonId,
@@ -271,7 +271,9 @@ class _LearningWorkspaceScreenState
     final secs = (dur % 60).floor().toString().padLeft(2, '0');
 
     try {
-      await ref.read(learningRepositoryProvider).syncCourseProgress(
+      await ref
+          .read(learningRepositoryProvider)
+          .syncCourseProgress(
             courseId: widget.courseId,
             lessonData: {
               'lessonId': lesson.id,
@@ -295,7 +297,9 @@ class _LearningWorkspaceScreenState
     final lesson = _activeLesson;
     if (lesson == null) return;
     try {
-      await ref.read(learningRepositoryProvider).syncCourseProgress(
+      await ref
+          .read(learningRepositoryProvider)
+          .syncCourseProgress(
             courseId: widget.courseId,
             completedLesson: {
               'lessonId': lesson.id,
@@ -305,9 +309,9 @@ class _LearningWorkspaceScreenState
       await ref.read(authProvider.notifier).refreshProfile();
       ref.invalidate(courseLearningDataProvider(widget.courseId));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Completed "${lesson.title}"!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Completed "${lesson.title}"!')));
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -323,88 +327,87 @@ class _LearningWorkspaceScreenState
     var selectedCelebrity = _activeCelebrity ?? celebrities.first;
     String? selectedVoiceId;
 
-    await showModalBottomSheet<void>(
+    await showAppBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (sheetCtx) => Consumer(
         builder: (ctx, modalRef, _) {
           final voicesAsync = modalRef.watch(aiVoicesProvider);
           return StatefulBuilder(
-            builder: (context, setSheetState) => Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(
-                    child: SheetTitleHeader(
-                      title: 'Generate AI Mentor Video',
-                      subtitle:
-                          'Generate a narrated video explanation tailored to your learning preferences.',
+            builder: (context, setSheetState) => Material3SheetScaffold(
+              title: 'Generate AI Mentor Video',
+              subtitle: 'Generate a narrated video explanation tailored to your learning preferences.',
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Mentor Persona',
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text('Mentor Persona',
-                      style: Theme.of(context).textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: celebrities.map((celeb) {
-                      return ChoiceChip(
-                        label: Text(celeb),
-                        selected: selectedCelebrity == celeb,
-                        onSelected: (_) =>
-                            setSheetState(() => selectedCelebrity = celeb),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text('Narration Voice',
-                      style: Theme.of(context).textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  voicesAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, _) => const Text(
-                      'Default natural AI voice will be used.',
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: celebrities.map((celeb) {
+                        return ChoiceChip(
+                          label: Text(celeb),
+                          selected: selectedCelebrity == celeb,
+                          onSelected: (_) =>
+                              setSheetState(() => selectedCelebrity = celeb),
+                        );
+                      }).toList(),
                     ),
-                    data: (voices) {
-                      selectedVoiceId ??=
-                          voices.isNotEmpty ? voices.first.voiceId : null;
-                      if (selectedVoiceId == null) {
-                        return const Text('Default AI voice will be used.');
-                      }
-                      return BottomSheetPickerField<String>(
-                        label: 'Voice',
-                        value: selectedVoiceId!,
-                        options: voices
-                            .map(
-                              (v) => SheetPickerOption(
-                                value: v.voiceId,
-                                label: '${v.name} (${v.accent})',
-                                subtitle: '${v.gender} · ${v.description}',
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (val) =>
-                            setSheetState(() => selectedVoiceId = val),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(sheetCtx);
-                      _startAiVideoGeneration(
-                        lesson: lesson,
-                        celebrity: selectedCelebrity,
-                        voiceId: selectedVoiceId,
-                      );
-                    },
-                    icon: const Icon(LucideIcons.sparkles, size: 18),
-                    label: const Text('Generate AI Lesson'),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      'Narration Voice',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    voicesAsync.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, _) =>
+                          const Text('Default natural AI voice will be used.'),
+                      data: (voices) {
+                        selectedVoiceId ??= voices.isNotEmpty
+                            ? voices.first.voiceId
+                            : null;
+                        if (selectedVoiceId == null) {
+                          return const Text('Default AI voice will be used.');
+                        }
+                        return BottomSheetPickerField<String>(
+                          label: 'Voice',
+                          value: selectedVoiceId!,
+                          options: voices
+                              .map(
+                                (v) => SheetPickerOption(
+                                  value: v.voiceId,
+                                  label: '${v.name} (${v.accent})',
+                                  subtitle: '${v.gender} · ${v.description}',
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (val) =>
+                              setSheetState(() => selectedVoiceId = val),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              footer: Material3SheetFooter(
+                cancelLabel: 'Cancel',
+                onCancel: () => Navigator.pop(sheetCtx),
+                confirmLabel: 'Generate AI Lesson',
+                onConfirm: () {
+                  Navigator.pop(sheetCtx);
+                  _startAiVideoGeneration(
+                    lesson: lesson,
+                    celebrity: selectedCelebrity,
+                    voiceId: selectedVoiceId,
+                  );
+                },
               ),
             ),
           );
@@ -457,8 +460,7 @@ class _LearningWorkspaceScreenState
           timer.cancel();
           setState(() {
             _isGeneratingAiVideo = false;
-            _aiGenerationStatus =
-                'Generation is taking longer than expected. Please check again shortly.';
+            _aiGenerationStatus = 'Generation is taking longer than expected. Please check again shortly.';
           });
           return;
         }
@@ -514,7 +516,9 @@ class _LearningWorkspaceScreenState
       _activeTranscriptName = result.transcriptName;
     });
 
-    await ref.read(learningRepositoryProvider).syncCourseProgress(
+    await ref
+        .read(learningRepositoryProvider)
+        .syncCourseProgress(
           courseId: widget.courseId,
           lessonData: {
             'lessonId': lesson.id,
@@ -551,52 +555,66 @@ class _LearningWorkspaceScreenState
   }
 
   void _openLessonPicker(CourseLearningData data) {
-    showModalBottomSheet<void>(
+    showAppBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetCtx) => DraggableScrollableSheet(
-        initialChildSize: 0.7,
-        maxChildSize: 0.92,
-        minChildSize: 0.45,
-        expand: false,
-        builder: (_, scrollController) => ListView(
-          controller: scrollController,
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Course Lessons',
+        subtitle: 'Jump to any module or lesson in this course',
+        maxHeightFactor: 0.85,
+        body: ListView(
+          shrinkWrap: true,
           padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            const Center(
-              child: SheetTitleHeader(title: 'Course Lessons'),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ...data.modules.map((module) {
-              return ExpansionTile(
-                initiallyExpanded: true,
-                title: Text(module.title),
-                children: module.lessons.map((lesson) {
-                  final selected = _activeLesson?.id == lesson.id;
-                  return ListTile(
-                    selected: selected,
-                    leading: Icon(
-                      lesson.completed
-                          ? LucideIcons.circleCheck
-                          : LucideIcons.circlePlay,
-                      size: 18,
-                      color: lesson.completed
-                          ? context.appColors.success
-                          : context.appColors.brandTeal,
+          children: data.modules.map((module) {
+            return ExpansionTile(
+              initiallyExpanded: true,
+              title: Text(module.title),
+              children: module.lessons.map((lesson) {
+                final selected = _activeLesson?.id == lesson.id;
+                final colors = sheetCtx.appColors;
+                final colorScheme = Theme.of(sheetCtx).colorScheme;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Material(
+                    color: selected
+                        ? colorScheme.primaryContainer
+                        : colors.altSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                      side: BorderSide(
+                        color: selected ? colorScheme.primary : colors.border,
+                        width: selected ? 1.5 : 1,
+                      ),
                     ),
-                    title: Text(lesson.title),
-                    subtitle:
-                        lesson.duration != null ? Text(lesson.duration!) : null,
-                    onTap: () {
-                      Navigator.pop(sheetCtx);
-                      _selectLesson(data, lesson);
-                    },
-                  );
-                }).toList(),
-              );
-            }),
-          ],
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      selected: selected,
+                      leading: Icon(
+                        lesson.completed
+                            ? LucideIcons.circleCheck
+                            : LucideIcons.circlePlay,
+                        size: 18,
+                        color: lesson.completed
+                            ? colors.success
+                            : colorScheme.primary,
+                      ),
+                      title: Text(lesson.title),
+                      subtitle: lesson.duration != null
+                          ? Text(lesson.duration!)
+                          : null,
+                      onTap: () {
+                        Navigator.pop(sheetCtx);
+                        _selectLesson(data, lesson);
+                      },
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          }).toList(),
+        ),
+        footer: Material3SheetFooter(
+          singleActionLabel: 'Close',
+          onSingleAction: () => Navigator.pop(sheetCtx),
         ),
       ),
     );
@@ -604,7 +622,9 @@ class _LearningWorkspaceScreenState
 
   @override
   Widget build(BuildContext context) {
-    final learningAsync = ref.watch(courseLearningDataProvider(widget.courseId));
+    final learningAsync = ref.watch(
+      courseLearningDataProvider(widget.courseId),
+    );
     final colors = context.appColors;
 
     return Scaffold(
@@ -642,10 +662,12 @@ class _LearningWorkspaceScreenState
 
             final lesson = _activeLesson;
             final purchased = _findPurchasedCourse();
-            final isLessonDone = lesson != null &&
+            final isLessonDone =
+                lesson != null &&
                 (lesson.completed ||
-                    (purchased?.progress.completedLessons
-                            .any((c) => c.lessonId == lesson.id) ??
+                    (purchased?.progress.completedLessons.any(
+                          (c) => c.lessonId == lesson.id,
+                        ) ??
                         false));
 
             return ListView(
@@ -675,8 +697,11 @@ class _LearningWorkspaceScreenState
                               ),
                             )
                           else
-                            Icon(LucideIcons.info,
-                                size: 18, color: colors.actionBlue),
+                            Icon(
+                              LucideIcons.info,
+                              size: 18,
+                              color: colors.actionBlue,
+                            ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(child: Text(_aiGenerationStatus!)),
                         ],
@@ -697,10 +722,9 @@ class _LearningWorkspaceScreenState
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed:
-                            _isGeneratingAiVideo || _rateLimitSeconds > 0
-                                ? null
-                                : _openAiVoiceoverSheet,
+                        onPressed: _isGeneratingAiVideo || _rateLimitSeconds > 0
+                            ? null
+                            : _openAiVoiceoverSheet,
                         icon: const Icon(LucideIcons.wandSparkles, size: 16),
                         label: const Text('AI Video'),
                       ),
@@ -740,7 +764,8 @@ class _LearningWorkspaceScreenState
                           color: isLessonDone ? colors.success : null,
                         ),
                         label: Text(
-                            isLessonDone ? 'Completed' : 'Mark Completed'),
+                          isLessonDone ? 'Completed' : 'Mark Completed',
+                        ),
                         onPressed: isLessonDone ? null : _markCompleted,
                       ),
                     ],
@@ -773,14 +798,13 @@ class _LearningWorkspaceScreenState
                                   color: active
                                       ? colors.transcriptHighlight
                                       : Colors.transparent,
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.sm,
+                                  ),
                                 ),
                                 child: Text(
                                   cue.text,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
+                                  style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         fontWeight: active
                                             ? FontWeight.w600
@@ -869,53 +893,55 @@ class _LearningWorkspaceScreenState
                   child: CircularProgressIndicator(color: Colors.white),
                 )
               : (_chewieController != null
-                  ? Chewie(controller: _chewieController!)
-                  : Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              LucideIcons.video,
-                              size: 36,
-                              color: colors.brandTeal,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              _videoError ??
-                                  'Generate an AI Mentor video for this lesson or open the reference link.',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: Colors.white),
-                            ),
-                            if (lesson?.youtubeUrl != null &&
-                                lesson!.youtubeUrl!.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              FilledButton.icon(
-                                onPressed: () => launchUrl(
-                                  Uri.parse(lesson.youtubeUrl!),
-                                  mode: LaunchMode.externalApplication,
+                    ? Chewie(controller: _chewieController!)
+                    : Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                LucideIcons.video,
+                                size: 36,
+                                color: colors.brandTeal,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                _videoError ?? 'Generate an AI Mentor video for this lesson or open the reference link.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: Colors.white),
+                              ),
+                              if (lesson?.youtubeUrl != null &&
+                                  lesson!.youtubeUrl!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                FilledButton.icon(
+                                  onPressed: () => launchUrl(
+                                    Uri.parse(lesson.youtubeUrl!),
+                                    mode: LaunchMode.externalApplication,
+                                  ),
+                                  icon: const Icon(
+                                    LucideIcons.externalLink,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Watch Reference Video'),
                                 ),
-                                icon: const Icon(LucideIcons.externalLink,
-                                    size: 16),
-                                label: const Text('Watch Reference Video'),
-                              ),
-                            ] else if (_activeVideoUrl != null) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              FilledButton.icon(
-                                onPressed: () =>
-                                    _initializePlayer(_activeVideoUrl!),
-                                icon: const Icon(LucideIcons.refreshCw, size: 16),
-                                label: const Text('Retry Stream'),
-                              ),
+                              ] else if (_activeVideoUrl != null) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                FilledButton.icon(
+                                  onPressed: () =>
+                                      _initializePlayer(_activeVideoUrl!),
+                                  icon: const Icon(
+                                    LucideIcons.refreshCw,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Retry Stream'),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    )),
+                      )),
         ),
       ),
     );

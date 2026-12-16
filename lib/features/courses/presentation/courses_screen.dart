@@ -74,9 +74,8 @@ class CourseArtwork extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: Colors.white),
             ),
           ),
         ],
@@ -112,120 +111,80 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
   }
 
   void _openFilterSheet(List<CourseSummary> courses) {
-    final categories = ['All', ...{for (final c in courses) c.category}];
-    final levels = ['All', ...{for (final c in courses) c.level}];
+    final categories = [
+      'All',
+      ...{for (final c in courses) c.category},
+    ];
+    final levels = [
+      'All',
+      ...{for (final c in courses) c.level},
+    ];
 
     showAppBottomSheet<void>(
       context: context,
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
-          final maxSheetHeight = MediaQuery.sizeOf(ctx).height * 0.78;
-          final colors = ctx.appColors;
-          return ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxSheetHeight),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.xs,
-                    AppSpacing.xl,
-                    AppSpacing.md,
+          return Material3SheetScaffold(
+            title: 'Filter Courses',
+            subtitle: 'Narrow the catalog by topic and difficulty level',
+            maxHeightFactor: 0.78,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Category',
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                  child: Center(
-                    child: SheetTitleHeader(title: 'Filter Courses'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: categories.map((cat) {
+                      final selected = _selectedCategory == cat;
+                      return ChoiceChip(
+                        label: Text(cat),
+                        selected: selected,
+                        onSelected: (_) {
+                          setSheetState(() => _selectedCategory = cat);
+                          setState(() => _selectedCategory = cat);
+                        },
+                      );
+                    }).toList(),
                   ),
-                ),
-                const Divider(),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Category',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: categories.map((cat) {
-                            final selected = _selectedCategory == cat;
-                            return ChoiceChip(
-                              label: Text(cat),
-                              selected: selected,
-                              onSelected: (_) {
-                                setSheetState(() => _selectedCategory = cat);
-                                setState(() => _selectedCategory = cat);
-                              },
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'Level',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: levels.map((lvl) {
-                            final selected = _selectedLevel == lvl;
-                            return ChoiceChip(
-                              label: Text(lvl),
-                              selected: selected,
-                              onSelected: (_) {
-                                setSheetState(() => _selectedLevel = lvl);
-                                setState(() => _selectedLevel = lvl);
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Level', style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: levels.map((lvl) {
+                      final selected = _selectedLevel == lvl;
+                      return ChoiceChip(
+                        label: Text(lvl),
+                        selected: selected,
+                        onSelected: (_) {
+                          setSheetState(() => _selectedLevel = lvl);
+                          setState(() => _selectedLevel = lvl);
+                        },
+                      );
+                    }).toList(),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                    AppSpacing.xl,
-                    AppSpacing.lg,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.cardSurface,
-                    border: Border(top: BorderSide(color: colors.border)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            setState(() {
-                              _selectedCategory = 'All';
-                              _selectedLevel = 'All';
-                            });
-                            Navigator.pop(sheetCtx);
-                          },
-                          child: const Text('Reset'),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => Navigator.pop(sheetCtx),
-                          child: const Text('Apply'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
+            ),
+            footer: Material3SheetFooter(
+              cancelLabel: 'Reset',
+              onCancel: () {
+                setState(() {
+                  _selectedCategory = 'All';
+                  _selectedLevel = 'All';
+                });
+                Navigator.pop(sheetCtx);
+              },
+              confirmLabel: 'Apply',
+              onConfirm: () => Navigator.pop(sheetCtx),
             ),
           );
         },
@@ -290,7 +249,8 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                       FilterChip(
                         label: const Text('All Courses'),
                         selected: !_onlyEnrolled,
-                        onSelected: (_) => setState(() => _onlyEnrolled = false),
+                        onSelected: (_) =>
+                            setState(() => _onlyEnrolled = false),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       FilterChip(
@@ -314,7 +274,8 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
             ),
             Expanded(
               child: catalogAsync.when(
-                loading: () => const SkeletonCardList(itemCount: 4, cardHeight: 132),
+                loading: () =>
+                    const SkeletonCardList(itemCount: 4, cardHeight: 132),
                 error: (err, _) => ErrorRetryView(
                   message: err.toString(),
                   onRetry: () => ref.invalidate(coursesCatalogProvider),
@@ -349,7 +310,9 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                       subtitle: _onlyEnrolled
                           ? 'Enroll in any course from the catalog to start learning.'
                           : 'Try adjusting your search or filter criteria.',
-                      actionLabel: _onlyEnrolled ? 'Browse Catalog' : 'Reset Filters',
+                      actionLabel: _onlyEnrolled
+                          ? 'Browse Catalog'
+                          : 'Reset Filters',
                       onAction: () => setState(() {
                         _onlyEnrolled = false;
                         _selectedCategory = 'All';
@@ -433,15 +396,15 @@ class _CourseCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.heroNavyStart.withValues(alpha: 0.88),
+                      color: colors.heroStart.withValues(alpha: 0.88),
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                     child: Text(
                       course.category,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -460,9 +423,9 @@ class _CourseCard extends StatelessWidget {
                     child: Text(
                       enrolled ? 'Enrolled' : course.displayPrice,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: enrolled ? Colors.white : colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: enrolled ? Colors.white : colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -480,7 +443,11 @@ class _CourseCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      Icon(LucideIcons.layers, size: 14, color: colors.textMuted),
+                      Icon(
+                        LucideIcons.layers,
+                        size: 14,
+                        color: colors.textMuted,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${course.lessonsCount} lessons · ${course.level}',
@@ -492,9 +459,9 @@ class _CourseCard extends StatelessWidget {
                       Text(
                         course.rating.toStringAsFixed(1),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../constants/app_constants.dart';
@@ -56,14 +57,9 @@ class ScreenInsets {
     final bottomPadding = unconsumedBottom <= 0
         ? resolvedExtra
         : (isGesture
-            ? math.min(unconsumedBottom, 14.0) + resolvedExtra
-            : unconsumedBottom + resolvedExtra);
-    return EdgeInsets.fromLTRB(
-      horizontal,
-      top,
-      horizontal,
-      bottomPadding,
-    );
+              ? math.min(unconsumedBottom, 14.0) + resolvedExtra
+              : unconsumedBottom + resolvedExtra);
+    return EdgeInsets.fromLTRB(horizontal, top, horizontal, bottomPadding);
   }
 
   static EdgeInsets tabListPadding(BuildContext context) {
@@ -84,8 +80,9 @@ class ScreenInsets {
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarDividerColor: Colors.transparent,
-      systemNavigationBarIconBrightness:
-          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
       systemNavigationBarContrastEnforced: false,
     );
   }
@@ -108,8 +105,9 @@ Future<T?> showAppBottomSheet<T>({
       final rawNavPadding = math.max(outerNavPadding, sheetNavPadding);
       final isGesture =
           outerIsGesture || ScreenInsets.isGestureNavigation(sheetCtx);
-      final navPadding =
-          isGesture ? math.min(rawNavPadding, 14.0) : rawNavPadding;
+      final navPadding = isGesture
+          ? math.min(rawNavPadding, 14.0)
+          : rawNavPadding;
 
       final content = Padding(
         padding: EdgeInsets.only(bottom: math.max(bottomInset, navPadding)),
@@ -126,11 +124,7 @@ Future<T?> showAppBottomSheet<T>({
 }
 
 class SheetTitleHeader extends StatelessWidget {
-  const SheetTitleHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-  });
+  const SheetTitleHeader({super.key, required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
@@ -205,63 +199,549 @@ class BottomSheetPickerField<T> extends StatelessWidget {
             color: colors.textMuted,
           ),
         ),
-        child: Text(
-          displayText,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: Text(displayText, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
 
   Future<void> _openPicker(BuildContext context) async {
-    final colors = context.appColors;
-    await showAppBottomSheet<void>(
+    final chosen = await showMaterial3PickerBottomSheet<T>(
       context: context,
-      builder: (sheetCtx) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.65,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.xs,
-                AppSpacing.xl,
-                AppSpacing.md,
-              ),
-              child: Center(
-                child: SheetTitleHeader(title: label),
-              ),
+      title: label,
+      initialValue: value,
+      options: options
+          .map(
+            (opt) => Material3SheetOption<T>(
+              value: opt.value,
+              label: opt.label,
+              subtitle: opt.subtitle,
             ),
-            const Divider(),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: options.length,
-                itemBuilder: (_, idx) {
-                  final opt = options[idx];
-                  final selected = opt.value == value;
-                  return ListTile(
-                    title: Text(opt.label),
-                    subtitle: opt.subtitle != null ? Text(opt.subtitle!) : null,
-                    trailing: selected
-                        ? Icon(LucideIcons.check, color: colors.brandTeal, size: 18)
+          )
+          .toList(),
+    );
+    if (chosen != null) {
+      onChanged(chosen);
+    }
+  }
+}
+
+class Material3SheetScaffold extends StatelessWidget {
+  const Material3SheetScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.body,
+    this.footer,
+    this.maxHeightFactor = 0.84,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget body;
+  final Widget? footer;
+  final double maxHeightFactor;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * maxHeightFactor;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.xs,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: Center(
+              child: SheetTitleHeader(title: title, subtitle: subtitle),
+            ),
+          ),
+          const Divider(),
+          Flexible(child: body),
+          if (footer != null) footer!,
+        ],
+      ),
+    );
+  }
+}
+
+class Material3SheetFooter extends StatelessWidget {
+  const Material3SheetFooter({
+    super.key,
+    this.cancelLabel = 'Cancel',
+    this.onCancel,
+    this.confirmLabel,
+    this.onConfirm,
+    this.isDestructive = false,
+    this.singleActionLabel,
+    this.onSingleAction,
+    this.singleActionIsFilled = false,
+  });
+
+  final String cancelLabel;
+  final VoidCallback? onCancel;
+  final String? confirmLabel;
+  final VoidCallback? onConfirm;
+  final bool isDestructive;
+  final String? singleActionLabel;
+  final VoidCallback? onSingleAction;
+  final bool singleActionIsFilled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.lg,
+      ),
+      decoration: BoxDecoration(
+        color: colors.cardSurface,
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
+      child: singleActionLabel != null
+          ? SizedBox(
+              width: double.infinity,
+              child: singleActionIsFilled
+                  ? FilledButton(
+                      onPressed: onSingleAction,
+                      child: Text(singleActionLabel!),
+                    )
+                  : OutlinedButton(
+                      onPressed: onSingleAction,
+                      child: Text(singleActionLabel!),
+                    ),
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onCancel ?? () => Navigator.pop(context),
+                    child: Text(cancelLabel),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: FilledButton(
+                    style: isDestructive
+                        ? FilledButton.styleFrom(
+                            backgroundColor: colors.error,
+                            foregroundColor: Colors.white,
+                          )
                         : null,
-                    selected: selected,
-                    onTap: () {
-                      Navigator.pop(sheetCtx);
-                      onChanged(opt.value);
-                    },
-                  );
-                },
+                    onPressed: onConfirm,
+                    child: Text(confirmLabel ?? 'Apply'),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class Material3ActionCard extends StatelessWidget {
+  const Material3ActionCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.accentColor,
+    this.showChevron = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Color? accentColor;
+  final bool showChevron;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final tint = accentColor ?? Theme.of(context).colorScheme.primary;
+    return Material(
+      color: colors.altSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: BorderSide(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: tint.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                  ),
+                  child: Icon(icon, size: 18, color: tint),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: accentColor == colors.error
+                                  ? colors.error
+                                  : null,
+                            ),
+                      ),
+                      if (subtitle != null && subtitle!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (showChevron) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    LucideIcons.chevronRight,
+                    size: 18,
+                    color: colors.textMuted,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<ImageSource?> showPhotoSourcePickerSheet(BuildContext context) {
+  return showAppBottomSheet<ImageSource>(
+    context: context,
+    builder: (sheetCtx) {
+      final colors = sheetCtx.appColors;
+      return Material3SheetScaffold(
+        title: 'Upload Photo',
+        subtitle: 'Select a photo from Photos or take a new one',
+        body: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material3ActionCard(
+                icon: LucideIcons.image,
+                title: 'Photos',
+                subtitle: 'Choose from your photo library',
+                accentColor: colors.actionBlue,
+                onTap: () => Navigator.pop(sheetCtx, ImageSource.gallery),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Material3ActionCard(
+                icon: LucideIcons.camera,
+                title: 'Camera',
+                subtitle: 'Take a new photo with your camera',
+                accentColor: colors.brandTeal,
+                onTap: () => Navigator.pop(sheetCtx, ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+        footer: Material3SheetFooter(
+          singleActionLabel: 'Cancel',
+          onSingleAction: () => Navigator.pop(sheetCtx),
+        ),
+      );
+    },
+  );
+}
+
+Future<bool?> showMaterial3ConfirmSheet({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Cancel',
+  IconData icon = LucideIcons.triangleAlert,
+  bool isDestructive = true,
+}) {
+  return showAppBottomSheet<bool>(
+    context: context,
+    builder: (sheetCtx) {
+      final colors = sheetCtx.appColors;
+      final accent = isDestructive ? colors.error : colors.actionBlue;
+      return Material3SheetScaffold(
+        title: title,
+        body: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: Icon(icon, color: accent, size: 24),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: Theme.of(sheetCtx).textTheme.bodyMedium
+                    ?.copyWith(color: colors.textMuted),
+              ),
+            ],
+          ),
+        ),
+        footer: Material3SheetFooter(
+          cancelLabel: cancelLabel,
+          onCancel: () => Navigator.pop(sheetCtx, false),
+          confirmLabel: confirmLabel,
+          isDestructive: isDestructive,
+          onConfirm: () => Navigator.pop(sheetCtx, true),
+        ),
+      );
+    },
+  );
+}
+
+class Material3SheetOption<T> {
+  const Material3SheetOption({
+    required this.value,
+    required this.label,
+    this.subtitle,
+    this.icon,
+    this.leading,
+  });
+
+  final T value;
+  final String label;
+  final String? subtitle;
+  final IconData? icon;
+  final Widget? leading;
+}
+
+Future<T?> showMaterial3PickerBottomSheet<T>({
+  required BuildContext context,
+  required String title,
+  String? subtitle,
+  required T initialValue,
+  required List<Material3SheetOption<T>> options,
+  String cancelLabel = 'Cancel',
+  String applyLabel = 'Apply',
+}) {
+  return showAppBottomSheet<T>(
+    context: context,
+    builder: (sheetCtx) => _Material3PickerSheetBody<T>(
+      title: title,
+      subtitle: subtitle,
+      initialValue: initialValue,
+      options: options,
+      cancelLabel: cancelLabel,
+      applyLabel: applyLabel,
+    ),
+  );
+}
+
+class _Material3PickerSheetBody<T> extends StatefulWidget {
+  const _Material3PickerSheetBody({
+    required this.title,
+    this.subtitle,
+    required this.initialValue,
+    required this.options,
+    required this.cancelLabel,
+    required this.applyLabel,
+  });
+
+  final String title;
+  final String? subtitle;
+  final T initialValue;
+  final List<Material3SheetOption<T>> options;
+  final String cancelLabel;
+  final String applyLabel;
+
+  @override
+  State<_Material3PickerSheetBody<T>> createState() =>
+      _Material3PickerSheetBodyState<T>();
+}
+
+class _Material3PickerSheetBodyState<T>
+    extends State<_Material3PickerSheetBody<T>> {
+  late T _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.initialValue;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final colorScheme = Theme.of(context).colorScheme;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.xs,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: Center(
+              child: SheetTitleHeader(
+                title: widget.title,
+                subtitle: widget.subtitle,
               ),
             ),
-          ],
-        ),
+          ),
+          const Divider(),
+          Flexible(
+            child: ListView.separated(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: widget.options.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, idx) {
+                final opt = widget.options[idx];
+                final isSelected = opt.value == _selected;
+                return Material(
+                  color: isSelected
+                      ? colorScheme.primaryContainer
+                      : colors.altSurface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
+                    side: BorderSide(
+                      color: isSelected ? colorScheme.primary : colors.border,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => setState(() => _selected = opt.value),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            if (opt.leading != null) ...[
+                              opt.leading!,
+                              const SizedBox(width: AppSpacing.md),
+                            ] else if (opt.icon != null) ...[
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? colorScheme.primary
+                                      : colors.cardSurface,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.md,
+                                  ),
+                                  border: isSelected
+                                      ? null
+                                      : Border.all(color: colors.border),
+                                ),
+                                child: Icon(
+                                  opt.icon,
+                                  size: 18,
+                                  color: isSelected
+                                      ? colorScheme.onPrimary
+                                      : colors.textMuted,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                            ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    opt.label,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                        ),
+                                  ),
+                                  if (opt.subtitle != null &&
+                                      opt.subtitle!.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      opt.subtitle!,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Icon(
+                              isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off,
+                              size: 22,
+                              color: isSelected
+                                  ? colorScheme.primary
+                                  : colors.textMuted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Material3SheetFooter(
+            cancelLabel: widget.cancelLabel,
+            onCancel: () => Navigator.pop(context),
+            confirmLabel: widget.applyLabel,
+            onConfirm: () => Navigator.pop(context, _selected),
+          ),
+        ],
       ),
     );
   }

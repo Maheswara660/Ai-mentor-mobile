@@ -36,65 +36,39 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     final hoursController = TextEditingController(text: '1.0');
     await showAppBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xs,
-          AppSpacing.xl,
-          AppSpacing.xl,
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Log Study Session',
+        subtitle: 'Track manual offline or review study hours',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: TextField(
+            controller: hoursController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Hours studied',
+              hintText: 'e.g. 1.5',
+            ),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Center(
-              child: SheetTitleHeader(title: 'Log Study Session'),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: hoursController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Hours studied',
-                hintText: 'e.g. 1.5',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(sheetCtx),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final hours =
-                          double.tryParse(hoursController.text.trim());
-                      if (hours == null || hours <= 0) return;
-                      Navigator.pop(sheetCtx);
-                      try {
-                        await ref
-                            .read(progressRepositoryProvider)
-                            .recordStudySession(hours: hours);
-                        ref.invalidate(analyticsProvider);
-                      } on ApiException catch (e) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(e.message)),
-                        );
-                      }
-                    },
-                    child: const Text('Save Session'),
-                  ),
-                ),
-              ],
-            ),
-          ],
+        footer: Material3SheetFooter(
+          cancelLabel: 'Cancel',
+          onCancel: () => Navigator.pop(sheetCtx),
+          confirmLabel: 'Save Session',
+          onConfirm: () async {
+            final hours = double.tryParse(hoursController.text.trim());
+            if (hours == null || hours <= 0) return;
+            Navigator.pop(sheetCtx);
+            try {
+              await ref
+                  .read(progressRepositoryProvider)
+                  .recordStudySession(hours: hours);
+              ref.invalidate(analyticsProvider);
+            } on ApiException catch (e) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(e.message)));
+            }
+          },
         ),
       ),
     );
@@ -103,33 +77,21 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
 
   Future<void> _openTaskSheet([CalendarTaskModel? existing]) async {
     final textController = TextEditingController(text: existing?.text ?? '');
-    var selectedDate = existing?.date ??
-        DateFormat('yyyy-MM-dd').format(DateTime.now());
+    var selectedDate =
+        existing?.date ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
     var selectedStatus = existing?.status ?? 'Upcoming';
 
     await showAppBottomSheet<void>(
       context: context,
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.xs,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
+        builder: (ctx, setSheetState) => Material3SheetScaffold(
+          title: existing == null ? 'Add Study Task' : 'Edit Study Task',
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: SheetTitleHeader(
-                    title:
-                        existing == null ? 'Add Study Task' : 'Edit Study Task',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: textController,
                   decoration: const InputDecoration(
@@ -138,31 +100,30 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (existing == null)
+                if (existing == null) ...[
                   OutlinedButton.icon(
                     onPressed: () async {
                       final picked = await showDatePicker(
                         context: ctx,
-                        initialDate: DateTime.tryParse(selectedDate) ??
-                            DateTime.now(),
+                        initialDate:
+                            DateTime.tryParse(selectedDate) ?? DateTime.now(),
                         firstDate: DateTime.now().subtract(
                           const Duration(days: 30),
                         ),
-                        lastDate: DateTime.now().add(
-                          const Duration(days: 365),
-                        ),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
                       if (picked != null) {
                         setSheetState(() {
-                          selectedDate =
-                              DateFormat('yyyy-MM-dd').format(picked);
+                          selectedDate = DateFormat('yyyy-MM-dd')
+                              .format(picked);
                         });
                       }
                     },
                     icon: const Icon(LucideIcons.calendar, size: 16),
                     label: Text('Date: $selectedDate'),
                   ),
-                const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 BottomSheetPickerField<String>(
                   label: 'Status',
                   value: selectedStatus,
@@ -173,53 +134,39 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   ],
                   onChanged: (v) => setSheetState(() => selectedStatus = v),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(sheetCtx),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          final text = textController.text.trim();
-                          if (text.isEmpty) return;
-                          Navigator.pop(sheetCtx);
-                          final repo = ref.read(progressRepositoryProvider);
-                          try {
-                            if (existing == null) {
-                              await repo.createCalendarTask(
-                                date: selectedDate,
-                                text: text,
-                                status: selectedStatus,
-                              );
-                            } else {
-                              await repo.updateCalendarTask(
-                                id: existing.id,
-                                text: text,
-                                status: selectedStatus,
-                              );
-                            }
-                            ref.invalidate(calendarTasksProvider);
-                          } on ApiException catch (e) {
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text(e.message)));
-                          }
-                        },
-                        child: Text(
-                          existing == null ? 'Add Task' : 'Save Changes',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
+          ),
+          footer: Material3SheetFooter(
+            cancelLabel: 'Cancel',
+            onCancel: () => Navigator.pop(sheetCtx),
+            confirmLabel: existing == null ? 'Add Task' : 'Save Changes',
+            onConfirm: () async {
+              final text = textController.text.trim();
+              if (text.isEmpty) return;
+              Navigator.pop(sheetCtx);
+              final repo = ref.read(progressRepositoryProvider);
+              try {
+                if (existing == null) {
+                  await repo.createCalendarTask(
+                    date: selectedDate,
+                    text: text,
+                    status: selectedStatus,
+                  );
+                } else {
+                  await repo.updateCalendarTask(
+                    id: existing.id,
+                    text: text,
+                    status: selectedStatus,
+                  );
+                }
+                ref.invalidate(calendarTasksProvider);
+              } on ApiException catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(e.message)));
+              }
+            },
           ),
         ),
       ),
@@ -319,7 +266,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         Expanded(
                           child: _MetricTile(
                             label: 'Attendance',
-                            value: '${analytics.attendance.toStringAsFixed(0)}%',
+                            value:
+                                '${analytics.attendance.toStringAsFixed(0)}%',
                             icon: LucideIcons.calendarCheck,
                             color: colors.success,
                           ),
@@ -365,9 +313,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         child: Text(
                           'No scheduled study tasks yet. Tap "Add Task" to plan your week.',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colors.textMuted,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.textMuted),
                         ),
                       ),
                     );
@@ -484,10 +431,7 @@ class _MetricTile extends StatelessWidget {
 }
 
 class _SessionsChartCard extends StatelessWidget {
-  const _SessionsChartCard({
-    required this.sessions,
-    required this.preset,
-  });
+  const _SessionsChartCard({required this.sessions, required this.preset});
 
   final List<StudySessionPoint> sessions;
   final String preset;
@@ -504,9 +448,11 @@ class _SessionsChartCard extends StatelessWidget {
           (s.date.month != now.month || s.date.year != now.year)) {
         continue;
       }
-      final diff = DateTime(now.year, now.month, now.day)
-          .difference(DateTime(s.date.year, s.date.month, s.date.day))
-          .inDays;
+      final diff = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).difference(DateTime(s.date.year, s.date.month, s.date.day)).inDays;
       if (diff >= 0 && diff < days) {
         buckets[days - 1 - diff] += s.hours;
       }

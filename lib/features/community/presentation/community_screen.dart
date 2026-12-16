@@ -14,10 +14,7 @@ import '../models/community_models.dart';
 import '../providers/community_provider.dart';
 
 class PostThreadScreen extends ConsumerStatefulWidget {
-  const PostThreadScreen({
-    super.key,
-    required this.initialPost,
-  });
+  const PostThreadScreen({super.key, required this.initialPost});
 
   final CommunityPost initialPost;
 
@@ -65,83 +62,67 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
   }
 
   Future<void> _openReportSheet({String? replyId}) async {
-    final reasonController = TextEditingController(text: 'Inappropriate content');
+    final reasonController = TextEditingController(
+      text: 'Inappropriate content',
+    );
     final descController = TextEditingController();
 
     await showAppBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xs,
-          AppSpacing.xl,
-          AppSpacing.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Center(
-              child: SheetTitleHeader(title: 'Report Content'),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: reasonController,
-              maxLength: 200,
-              decoration: const InputDecoration(labelText: 'Reason'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: descController,
-              maxLines: 3,
-              maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Details (optional)',
-                alignLabelWithHint: true,
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Report Content',
+        subtitle: 'Tell us why this content violates community guidelines',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: reasonController,
+                maxLength: 200,
+                decoration: const InputDecoration(labelText: 'Reason'),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(sheetCtx),
-                    child: const Text('Cancel'),
-                  ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: descController,
+                maxLines: 3,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  labelText: 'Details (optional)',
+                  alignLabelWithHint: true,
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final reason = reasonController.text.trim();
-                      if (reason.isEmpty) return;
-                      Navigator.pop(sheetCtx);
-                      try {
-                        await ref
-                            .read(communityRepositoryProvider)
-                            .reportContent(
-                              postId: _post.id,
-                              replyId: replyId,
-                              reason: reason,
-                              description: descController.text,
-                            );
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Report submitted for review.')),
-                        );
-                      } on ApiException catch (e) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(e.message)));
-                      }
-                    },
-                    child: const Text('Submit Report'),
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
+        ),
+        footer: Material3SheetFooter(
+          cancelLabel: 'Cancel',
+          onCancel: () => Navigator.pop(sheetCtx),
+          confirmLabel: 'Submit Report',
+          onConfirm: () async {
+            final reason = reasonController.text.trim();
+            if (reason.isEmpty) return;
+            Navigator.pop(sheetCtx);
+            try {
+              await ref
+                  .read(communityRepositoryProvider)
+                  .reportContent(
+                    postId: _post.id,
+                    replyId: replyId,
+                    reason: reason,
+                    description: descController.text,
+                  );
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Report submitted for review.')),
+              );
+            } on ApiException catch (e) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(e.message)));
+            }
+          },
         ),
       ),
     );
@@ -153,53 +134,39 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
     final controller = TextEditingController(text: reply.text);
     await showAppBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.xs,
-          AppSpacing.xl,
-          AppSpacing.xl,
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Edit Reply',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: TextField(
+            controller: controller,
+            maxLines: 3,
+            maxLength: ValidationRules.maxReplyLength,
+            decoration: const InputDecoration(
+              labelText: 'Reply',
+              alignLabelWithHint: true,
+            ),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Center(
-              child: SheetTitleHeader(title: 'Edit Reply'),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: controller,
-              maxLines: 3,
-              maxLength: ValidationRules.maxReplyLength,
-              decoration: const InputDecoration(
-                labelText: 'Reply',
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ElevatedButton(
-              onPressed: () async {
-                final text = controller.text.trim();
-                if (text.isEmpty) return;
-                Navigator.pop(sheetCtx);
-                try {
-                  final updated =
-                      await ref.read(communityRepositoryProvider).editReply(
-                            postId: _post.id,
-                            replyId: reply.id,
-                            text: text,
-                          );
-                  if (mounted) setState(() => _post = updated);
-                } on ApiException catch (e) {
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(e.message)));
-                }
-              },
-              child: const Text('Save Reply'),
-            ),
-          ],
+        footer: Material3SheetFooter(
+          cancelLabel: 'Cancel',
+          onCancel: () => Navigator.pop(sheetCtx),
+          confirmLabel: 'Save Reply',
+          onConfirm: () async {
+            final text = controller.text.trim();
+            if (text.isEmpty) return;
+            Navigator.pop(sheetCtx);
+            try {
+              final updated = await ref
+                  .read(communityRepositoryProvider)
+                  .editReply(postId: _post.id, replyId: reply.id, text: text);
+              if (mounted) setState(() => _post = updated);
+            } on ApiException catch (e) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(e.message)));
+            }
+          },
         ),
       ),
     );
@@ -213,63 +180,72 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
     final colors = context.appColors;
     await showAppBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isMine) ...[
-              ListTile(
-                leading: const Icon(LucideIcons.pencil),
-                title: const Text('Edit Reply'),
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Reply Options',
+        body: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isMine) ...[
+                Material3ActionCard(
+                  icon: LucideIcons.pencil,
+                  title: 'Edit Reply',
+                  accentColor: colors.actionBlue,
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    _editReplySheet(reply);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Material3ActionCard(
+                  icon: LucideIcons.trash2,
+                  title: 'Delete Reply',
+                  accentColor: colors.error,
+                  onTap: () async {
+                    Navigator.pop(sheetCtx);
+                    await ref
+                        .read(communityRepositoryProvider)
+                        .deleteReply(postId: _post.id, replyId: reply.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _post = CommunityPost(
+                        id: _post.id,
+                        type: _post.type,
+                        courseId: _post.courseId,
+                        courseName: _post.courseName,
+                        category: _post.category,
+                        content: _post.content,
+                        authorId: _post.authorId,
+                        authorName: _post.authorName,
+                        authorAvatarUrl: _post.authorAvatarUrl,
+                        likes: _post.likes,
+                        dislikes: _post.dislikes,
+                        replies: _post.replies
+                            .where((r) => r.id != reply.id)
+                            .toList(),
+                        createdAt: _post.createdAt,
+                      );
+                    });
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Material3ActionCard(
+                icon: LucideIcons.flag,
+                title: 'Report Reply',
+                accentColor: colors.warning,
                 onTap: () {
                   Navigator.pop(sheetCtx);
-                  _editReplySheet(reply);
-                },
-              ),
-              ListTile(
-                leading: Icon(LucideIcons.trash2, color: colors.error),
-                title: Text(
-                  'Delete Reply',
-                  style: TextStyle(color: colors.error),
-                ),
-                onTap: () async {
-                  Navigator.pop(sheetCtx);
-                  await ref.read(communityRepositoryProvider).deleteReply(
-                        postId: _post.id,
-                        replyId: reply.id,
-                      );
-                  if (!mounted) return;
-                  setState(() {
-                    _post = CommunityPost(
-                      id: _post.id,
-                      type: _post.type,
-                      courseId: _post.courseId,
-                      courseName: _post.courseName,
-                      category: _post.category,
-                      content: _post.content,
-                      authorId: _post.authorId,
-                      authorName: _post.authorName,
-                      authorAvatarUrl: _post.authorAvatarUrl,
-                      likes: _post.likes,
-                      dislikes: _post.dislikes,
-                      replies:
-                          _post.replies.where((r) => r.id != reply.id).toList(),
-                      createdAt: _post.createdAt,
-                    );
-                  });
+                  _openReportSheet(replyId: reply.id);
                 },
               ),
             ],
-            ListTile(
-              leading: const Icon(LucideIcons.flag),
-              title: const Text('Report Reply'),
-              onTap: () {
-                Navigator.pop(sheetCtx);
-                _openReportSheet(replyId: reply.id);
-              },
-            ),
-          ],
+          ),
+        ),
+        footer: Material3SheetFooter(
+          singleActionLabel: 'Cancel',
+          onSingleAction: () => Navigator.pop(sheetCtx),
         ),
       ),
     );
@@ -325,9 +301,9 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
                                     ),
                                     if (_post.createdAt != null)
                                       Text(
-                                        DateFormat.yMMMd()
-                                            .add_jm()
-                                            .format(_post.createdAt!),
+                                        DateFormat.yMMMd().add_jm().format(
+                                          _post.createdAt!,
+                                        ),
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,
@@ -393,9 +369,7 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
                   if (_post.replies.isEmpty)
                     Text(
                       'No replies yet. Join the conversation below.',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
+                      style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: colors.textMuted),
                     )
                   else
@@ -413,10 +387,8 @@ class _PostThreadScreenState extends ConsumerState<PostThreadScreen> {
                           subtitle: Text(reply.text),
                           trailing: IconButton(
                             tooltip: 'Reply options',
-                            onPressed: () => _openReplyActionsSheet(
-                              reply,
-                              isMine: isMine,
-                            ),
+                            onPressed: () =>
+                                _openReplyActionsSheet(reply, isMine: isMine),
                             icon: const Icon(
                               LucideIcons.ellipsisVertical,
                               size: 18,
@@ -493,53 +465,27 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   ];
 
   Future<void> _openSortSheet() async {
-    final colors = context.appColors;
-    await showAppBottomSheet<void>(
+    final chosen = await showMaterial3PickerBottomSheet<String>(
       context: context,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.xs,
-                AppSpacing.xl,
-                AppSpacing.md,
-              ),
-              child: Center(
-                child: SheetTitleHeader(title: 'Sort Discussions'),
-              ),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(LucideIcons.clock),
-              title: const Text('Latest'),
-              trailing: _sort == 'latest'
-                  ? Icon(LucideIcons.check, color: colors.brandTeal)
-                  : null,
-              onTap: () {
-                setState(() => _sort = 'latest');
-                Navigator.pop(sheetCtx);
-              },
-            ),
-            ListTile(
-              leading: const Icon(LucideIcons.flame),
-              title: const Text('Popular'),
-              trailing: _sort == 'popular'
-                  ? Icon(LucideIcons.check, color: colors.brandTeal)
-                  : null,
-              onTap: () {
-                setState(() => _sort = 'popular');
-                Navigator.pop(sheetCtx);
-              },
-            ),
-          ],
+      title: 'Sort Discussions',
+      subtitle: 'Choose how discussion threads are ordered',
+      initialValue: _sort,
+      options: const [
+        Material3SheetOption(
+          value: 'latest',
+          label: 'Latest',
+          icon: LucideIcons.clock,
         ),
-      ),
+        Material3SheetOption(
+          value: 'popular',
+          label: 'Popular',
+          icon: LucideIcons.flame,
+        ),
+      ],
     );
+    if (chosen != null && chosen != _sort && mounted) {
+      setState(() => _sort = chosen);
+    }
   }
 
   Future<void> _openComposeSheet() async {
@@ -547,98 +493,79 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     var category = 'General';
     final isCourseTab = _tab == 'courses' && _selectedCourseRoom != null;
 
-    await showModalBottomSheet<void>(
+    await showAppBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: SheetTitleHeader(
-                  title: isCourseTab
-                      ? 'Post in ${_selectedCourseRoom!.courseName}'
-                      : 'New Global Discussion',
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (!isCourseTab) ...[
-                BottomSheetPickerField<String>(
-                  label: 'Category',
-                  value: category,
-                  options: _globalCategories
-                      .where((c) => c != 'All Categories')
-                      .map((c) => SheetPickerOption(value: c, label: c))
-                      .toList(),
-                  onChanged: (v) => setSheetState(() => category = v),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              TextField(
-                controller: contentController,
-                maxLines: 4,
-                maxLength: ValidationRules.maxPostLength,
-                decoration: const InputDecoration(
-                  labelText: 'Your message',
-                  alignLabelWithHint: true,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(sheetCtx),
-                      child: const Text('Cancel'),
-                    ),
+        builder: (ctx, setSheetState) => Material3SheetScaffold(
+          title: isCourseTab
+              ? 'Post in ${_selectedCourseRoom!.courseName}'
+              : 'New Global Discussion',
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!isCourseTab) ...[
+                  BottomSheetPickerField<String>(
+                    label: 'Category',
+                    value: category,
+                    options: _globalCategories
+                        .where((c) => c != 'All Categories')
+                        .map((c) => SheetPickerOption(value: c, label: c))
+                        .toList(),
+                    onChanged: (v) => setSheetState(() => category = v),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final text = contentController.text.trim();
-                        if (text.isEmpty) return;
-                        Navigator.pop(sheetCtx);
-                        try {
-                          await ref.read(communityRepositoryProvider).createPost(
-                                type: isCourseTab ? 'course' : 'global',
-                                content: text,
-                                category: category,
-                                courseId: _selectedCourseRoom?.courseId,
-                                courseName: _selectedCourseRoom?.courseName,
-                              );
-                          if (isCourseTab) {
-                            ref.invalidate(coursePostsProvider((
-                              courseId: _selectedCourseRoom!.courseId,
-                              sort: _sort,
-                            )));
-                          } else {
-                            ref.invalidate(globalPostsProvider((
-                              category: _category,
-                              sort: _sort,
-                            )));
-                          }
-                        } on ApiException catch (e) {
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(e.message)));
-                        }
-                      },
-                      child: const Text('Publish Post'),
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.md),
                 ],
-              ),
-            ],
+                TextField(
+                  controller: contentController,
+                  maxLines: 4,
+                  maxLength: ValidationRules.maxPostLength,
+                  decoration: const InputDecoration(
+                    labelText: 'Your message',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          footer: Material3SheetFooter(
+            cancelLabel: 'Cancel',
+            onCancel: () => Navigator.pop(sheetCtx),
+            confirmLabel: 'Publish Post',
+            onConfirm: () async {
+              final text = contentController.text.trim();
+              if (text.isEmpty) return;
+              Navigator.pop(sheetCtx);
+              try {
+                await ref
+                    .read(communityRepositoryProvider)
+                    .createPost(
+                      type: isCourseTab ? 'course' : 'global',
+                      content: text,
+                      category: category,
+                      courseId: _selectedCourseRoom?.courseId,
+                      courseName: _selectedCourseRoom?.courseName,
+                    );
+                if (isCourseTab) {
+                  ref.invalidate(
+                    coursePostsProvider((
+                      courseId: _selectedCourseRoom!.courseId,
+                      sort: _sort,
+                    )),
+                  );
+                } else {
+                  ref.invalidate(
+                    globalPostsProvider((category: _category, sort: _sort)),
+                  );
+                }
+              } on ApiException catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(e.message)));
+              }
+            },
           ),
         ),
       ),
@@ -652,8 +579,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing:
-            (_tab == 'courses' && _selectedCourseRoom != null) ? 0 : AppSpacing.lg,
+        titleSpacing: (_tab == 'courses' && _selectedCourseRoom != null)
+            ? 0
+            : AppSpacing.lg,
         title: Text(
           _tab == 'courses' && _selectedCourseRoom != null
               ? _selectedCourseRoom!.courseName
@@ -716,8 +644,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                 height: 44,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   itemCount: _globalCategories.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpacing.sm),
@@ -734,27 +663,31 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             Expanded(
               child: _tab == 'global'
                   ? _buildPostsList(
-                      ref.watch(globalPostsProvider(
-                        (category: _category, sort: _sort),
-                      )),
+                      ref.watch(
+                        globalPostsProvider((category: _category, sort: _sort)),
+                      ),
                       currentUserId,
-                      () => ref.invalidate(globalPostsProvider(
-                        (category: _category, sort: _sort),
-                      )),
+                      () => ref.invalidate(
+                        globalPostsProvider((category: _category, sort: _sort)),
+                      ),
                     )
                   : (_selectedCourseRoom == null
-                      ? _buildCourseRoomsList()
-                      : _buildPostsList(
-                          ref.watch(coursePostsProvider((
-                            courseId: _selectedCourseRoom!.courseId,
-                            sort: _sort,
-                          ))),
-                          currentUserId,
-                          () => ref.invalidate(coursePostsProvider((
-                            courseId: _selectedCourseRoom!.courseId,
-                            sort: _sort,
-                          ))),
-                        )),
+                        ? _buildCourseRoomsList()
+                        : _buildPostsList(
+                            ref.watch(
+                              coursePostsProvider((
+                                courseId: _selectedCourseRoom!.courseId,
+                                sort: _sort,
+                              )),
+                            ),
+                            currentUserId,
+                            () => ref.invalidate(
+                              coursePostsProvider((
+                                courseId: _selectedCourseRoom!.courseId,
+                                sort: _sort,
+                              )),
+                            ),
+                          )),
             ),
           ],
         ),
@@ -829,9 +762,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             title: 'Enrollment Required',
             subtitle: err.message,
             actionLabel: 'Browse Course',
-            onAction: () => context.push(
-              '/courses/${_selectedCourseRoom!.courseId}',
-            ),
+            onAction: () =>
+                context.push('/courses/${_selectedCourseRoom!.courseId}'),
           );
         }
         return ErrorRetryView(message: err.toString(), onRetry: onInvalidate);
@@ -883,15 +815,19 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(post.authorName,
+                                  Text(
+                                    post.authorName,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                  if (post.category != null)
+                                    Text(
+                                      post.category!,
                                       style: Theme.of(context)
                                           .textTheme
-                                          .titleMedium),
-                                  if (post.category != null)
-                                    Text(post.category!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall),
+                                          .bodySmall,
+                                    ),
                                 ],
                               ),
                             ),
@@ -921,13 +857,19 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
-                            Icon(LucideIcons.thumbsUp,
-                                size: 15, color: context.appColors.textMuted),
+                            Icon(
+                              LucideIcons.thumbsUp,
+                              size: 15,
+                              color: context.appColors.textMuted,
+                            ),
                             const SizedBox(width: 4),
                             Text('${post.likes.length}'),
                             const SizedBox(width: AppSpacing.lg),
-                            Icon(LucideIcons.messageCircle,
-                                size: 15, color: context.appColors.textMuted),
+                            Icon(
+                              LucideIcons.messageCircle,
+                              size: 15,
+                              color: context.appColors.textMuted,
+                            ),
                             const SizedBox(width: 4),
                             Text('${post.replies.length} replies'),
                           ],

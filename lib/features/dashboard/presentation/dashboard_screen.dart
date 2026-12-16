@@ -144,7 +144,9 @@ class DashboardScreen extends ConsumerWidget {
                     onOpenCertificates: () => context.push('/certificates'),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _WeeklyActivityCard(sessions: snapshot.analytics.studySessions),
+                  _WeeklyActivityCard(
+                    sessions: snapshot.analytics.studySessions,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   _TodaysPlanCard(
                     tasks: snapshot.tasks,
@@ -192,8 +194,9 @@ class DashboardScreen extends ConsumerWidget {
                                       borderRadius: BorderRadius.zero,
                                     ),
                                     Padding(
-                                      padding:
-                                          const EdgeInsets.all(AppSpacing.md),
+                                      padding: const EdgeInsets.all(
+                                        AppSpacing.md,
+                                      ),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -238,7 +241,10 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  CourseSummary? _resolveContinueCourse(dynamic user, DashboardSnapshot snapshot) {
+  CourseSummary? _resolveContinueCourse(
+    dynamic user,
+    DashboardSnapshot snapshot,
+  ) {
     if (snapshot.myCourses.isNotEmpty) {
       return snapshot.myCourses.first;
     }
@@ -289,9 +295,9 @@ class _HeroCard extends StatelessWidget {
                 Text(
                   '$streakDays study day${streakDays == 1 ? '' : 's'}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -301,24 +307,22 @@ class _HeroCard extends StatelessWidget {
             continueCourse != null
                 ? continueCourse!.title
                 : 'Build Momentum with AI Mentor',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             continueCourse != null
                 ? '${continueCourse!.lessonsCount} lessons · ${continueCourse!.level}'
                 : 'Explore guided courses with AI voiceovers, flashcards, and code walkthroughs.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.white.withValues(alpha: 0.8)),
           ),
           const SizedBox(height: AppSpacing.lg),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.brandTeal,
-              foregroundColor: AppColors.heroNavyStart,
+              foregroundColor: colors.heroStart,
             ),
             onPressed: onContinue,
             icon: const Icon(LucideIcons.play, size: 18),
@@ -437,9 +441,17 @@ class _QuickActionsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       (label: 'Ask Mentor', icon: LucideIcons.sparkles, onTap: onOpenMentor),
-      (label: 'Explain Code', icon: LucideIcons.code2, onTap: onOpenCodeExplainer),
+      (
+        label: 'Explain Code',
+        icon: LucideIcons.code2,
+        onTap: onOpenCodeExplainer,
+      ),
       (label: 'Watched', icon: LucideIcons.history, onTap: onOpenWatched),
-      (label: 'Certificates', icon: LucideIcons.award, onTap: onOpenCertificates),
+      (
+        label: 'Certificates',
+        icon: LucideIcons.award,
+        onTap: onOpenCertificates,
+      ),
     ];
 
     return Column(
@@ -556,8 +568,9 @@ class _WeeklyActivityCard extends StatelessWidget {
                       sideTitles: SideTitles(
                         showTitles: true,
                         getTitlesWidget: (value, _) {
-                          final day =
-                              now.subtract(Duration(days: 6 - value.toInt()));
+                          final day = now.subtract(
+                            Duration(days: 6 - value.toInt()),
+                          );
                           const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                           return Padding(
                             padding: const EdgeInsets.only(top: 4),
@@ -596,10 +609,7 @@ class _WeeklyActivityCard extends StatelessWidget {
 }
 
 class _TodaysPlanCard extends StatelessWidget {
-  const _TodaysPlanCard({
-    required this.tasks,
-    required this.onManagePlan,
-  });
+  const _TodaysPlanCard({required this.tasks, required this.onManagePlan});
 
   final List<CalendarTaskModel> tasks;
   final VoidCallback onManagePlan;
@@ -632,9 +642,8 @@ class _TodaysPlanCard extends StatelessWidget {
             if (upcoming.isEmpty)
               Text(
                 'No scheduled tasks yet. Add study goals from the Progress Planner.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textMuted,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.textMuted),
               )
             else
               ...upcoming.map((task) {

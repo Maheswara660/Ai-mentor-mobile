@@ -36,9 +36,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (_) => _EditProfileSheet(user: user),
     );
     if (updated == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profile updated.')));
     }
   }
 
@@ -50,27 +49,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     await showAppBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
+      builder: (sheetCtx) => Material3SheetScaffold(
+        title: 'Contact Support',
+        subtitle: 'Send a message directly to the AI Mentor support team.',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Form(
             key: formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SheetTitleHeader(
-                  title: 'Contact Support',
-                  subtitle:
-                      'Send a message directly to the AI Mentor support team.',
-                ),
-                const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: subjectCtrl,
                   validator: (v) =>
@@ -91,49 +80,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(sheetCtx),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          if (!(formKey.currentState?.validate() ?? false)) {
-                            return;
-                          }
-                          Navigator.pop(sheetCtx);
-                          try {
-                            final msg = await ref
-                                .read(settingsRepositoryProvider)
-                                .submitContactUs(
-                                  email: userEmail,
-                                  subject: subjectCtrl.text,
-                                  message: messageCtrl.text,
-                                );
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text(msg)));
-                          } on ApiException catch (e) {
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(e.message)),
-                            );
-                          }
-                        },
-                        child: const Text('Send Message'),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
+        ),
+        footer: Material3SheetFooter(
+          cancelLabel: 'Cancel',
+          onCancel: () => Navigator.pop(sheetCtx),
+          confirmLabel: 'Send Message',
+          onConfirm: () async {
+            if (!(formKey.currentState?.validate() ?? false)) {
+              return;
+            }
+            Navigator.pop(sheetCtx);
+            try {
+              final msg = await ref
+                  .read(settingsRepositoryProvider)
+                  .submitContactUs(
+                    email: userEmail,
+                    subject: subjectCtrl.text,
+                    message: messageCtrl.text,
+                  );
+              if (!mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(msg)));
+            } on ApiException catch (e) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(e.message)));
+            }
+          },
         ),
       ),
     );
@@ -154,26 +130,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await showAppBottomSheet<void>(
       context: context,
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.xs,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
+        builder: (ctx, setSheetState) => Material3SheetScaffold(
+          title: 'Change Password',
+          subtitle: 'Enter your current password and choose a new one',
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Form(
               key: formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SheetTitleHeader(
-                    title: 'Change Password',
-                    subtitle: 'Enter your current password and choose a new one',
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
                   TextFormField(
                     controller: currentCtrl,
                     obscureText: obscureCurrent,
@@ -186,9 +153,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           () => obscureCurrent = !obscureCurrent,
                         ),
                         icon: Icon(
-                          obscureCurrent
-                              ? LucideIcons.eye
-                              : LucideIcons.eyeOff,
+                          obscureCurrent ? LucideIcons.eye : LucideIcons.eyeOff,
                           size: 18,
                         ),
                       ),
@@ -234,9 +199,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           () => obscureConfirm = !obscureConfirm,
                         ),
                         icon: Icon(
-                          obscureConfirm
-                              ? LucideIcons.eye
-                              : LucideIcons.eyeOff,
+                          obscureConfirm ? LucideIcons.eye : LucideIcons.eyeOff,
                           size: 18,
                         ),
                       ),
@@ -244,48 +207,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   PasswordChecklist(password: passwordPreview),
-                  const SizedBox(height: AppSpacing.lg),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(sheetCtx),
-                          child: const Text('Cancel'),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (!(formKey.currentState?.validate() ?? false)) {
-                              return;
-                            }
-                            Navigator.pop(sheetCtx);
-                            try {
-                              final msg = await ref
-                                  .read(settingsRepositoryProvider)
-                                  .changePassword(
-                                    currentPassword: currentCtrl.text,
-                                    newPassword: nextCtrl.text,
-                                  );
-                              if (!mounted) return;
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(SnackBar(content: Text(msg)));
-                            } on ApiException catch (e) {
-                              if (!mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(e.message)),
-                              );
-                            }
-                          },
-                          child: const Text('Update Password'),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
+          ),
+          footer: Material3SheetFooter(
+            cancelLabel: 'Cancel',
+            onCancel: () => Navigator.pop(sheetCtx),
+            confirmLabel: 'Update Password',
+            onConfirm: () async {
+              if (!(formKey.currentState?.validate() ?? false)) {
+                return;
+              }
+              Navigator.pop(sheetCtx);
+              try {
+                final msg = await ref
+                    .read(settingsRepositoryProvider)
+                    .changePassword(
+                      currentPassword: currentCtrl.text,
+                      newPassword: nextCtrl.text,
+                    );
+                if (!mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(msg)));
+              } on ApiException catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(e.message)));
+              }
+            },
           ),
         ),
       ),
@@ -296,62 +246,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _confirmDeleteAccountSheet() async {
-    final confirmed = await showAppBottomSheet<bool>(
+    final confirmed = await showMaterial3ConfirmSheet(
       context: context,
-      builder: (sheetCtx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Icon(
-                  LucideIcons.triangleAlert,
-                  color: context.appColors.error,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const SheetTitleHeader(title: 'Delete Account?'),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'This permanently deletes your profile, progress, and certificates. This action cannot be undone.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: context.appColors.textMuted,
-                    ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(sheetCtx, false),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: context.appColors.error,
-                      ),
-                      onPressed: () => Navigator.pop(sheetCtx, true),
-                      child: const Text('Delete Permanently'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      title: 'Delete Account?',
+      message: 'This permanently deletes your profile, progress, and certificates. This action cannot be undone.',
+      confirmLabel: 'Delete Permanently',
     );
     if (confirmed != true) return;
     try {
@@ -364,11 +263,94 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _openThemeSheet(AppThemePreference current) async {
+    final chosen = await showMaterial3PickerBottomSheet<AppThemePreference>(
+      context: context,
+      title: 'Theme',
+      subtitle: 'Choose your preferred surface & contrast mode',
+      initialValue: current,
+      options: AppThemePreference.values
+          .map(
+            (pref) => Material3SheetOption<AppThemePreference>(
+              value: pref,
+              label: pref.label,
+              icon: pref.icon,
+            ),
+          )
+          .toList(),
+    );
+    if (chosen == null || !mounted) return;
+    await ref.read(themePreferenceProvider.notifier).setThemePreference(chosen);
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .updateSettings(theme: chosen.apiThemeValue);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {}
+  }
+
+  Future<void> _openColorPresetSheet(AppColorPreset current) async {
+    final colors = context.appColors;
+    final chosen = await showMaterial3PickerBottomSheet<AppColorPreset>(
+      context: context,
+      title: 'Color Presets',
+      subtitle: 'Customize your Material 3 accent & brand palette',
+      initialValue: current,
+      options: AppColorPreset.values
+          .map(
+            (preset) => Material3SheetOption<AppColorPreset>(
+              value: preset,
+              label: preset.label,
+              leading: _ColorPresetBadge(
+                preset: preset,
+                borderColor: colors.border,
+              ),
+            ),
+          )
+          .toList(),
+    );
+    if (chosen == null || !mounted) return;
+    await ref.read(colorPresetProvider.notifier).setPreset(chosen);
+  }
+
+  Future<void> _openLanguageSheet(String currentCode) async {
+    final chosen = await showMaterial3PickerBottomSheet<String>(
+      context: context,
+      title: 'App Language',
+      subtitle: 'Select your preferred interface language',
+      initialValue: currentCode,
+      options: LocaleNotifier.supportedLanguages.entries
+          .map(
+            (entry) => Material3SheetOption<String>(
+              value: entry.key,
+              label: entry.value,
+              leading: _LanguageCodeBadge(code: entry.key),
+            ),
+          )
+          .toList(),
+    );
+    if (chosen == null || !mounted) return;
+    await ref.read(localeProvider.notifier).setLanguageCode(chosen);
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .updateSettings(language: chosen);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
     final settingsAsync = ref.watch(userSettingsProvider);
-    final themeMode = ref.watch(themeModeProvider);
+    final themePreference = ref.watch(themePreferenceProvider);
+    final colorPreset = ref.watch(colorPresetProvider);
     final locale = ref.watch(localeProvider);
     final colors = context.appColors;
 
@@ -417,9 +399,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         user!.bio,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colors.textMuted,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: colors.textMuted),
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
@@ -464,66 +445,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.xl),
             _SectionLabel('Appearance & Language'),
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Theme', style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: AppSpacing.sm),
-                    SegmentedButton<ThemeMode>(
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          label: Text('Light'),
-                          icon: Icon(LucideIcons.sun, size: 16),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          label: Text('Dark'),
-                          icon: Icon(LucideIcons.moon, size: 16),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          label: Text('System'),
-                          icon: Icon(LucideIcons.laptop, size: 16),
-                        ),
-                      ],
-                      selected: {themeMode},
-                      onSelectionChanged: (set) async {
-                        final mode = set.first;
-                        await ref
-                            .read(themeModeProvider.notifier)
-                            .setThemeMode(mode);
-                        ref.read(settingsRepositoryProvider).updateSettings(
-                              theme: mode.name,
-                            );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    BottomSheetPickerField<String>(
-                      label: 'App Language',
-                      value: locale.languageCode,
-                      prefixIcon: LucideIcons.languages,
-                      options: LocaleNotifier.supportedLanguages.entries
-                          .map(
-                            (e) => SheetPickerOption(
-                              value: e.key,
-                              label: e.value,
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (code) async {
-                        await ref
-                            .read(localeProvider.notifier)
-                            .setLanguageCode(code);
-                        ref.read(settingsRepositoryProvider).updateSettings(
-                              language: code,
-                            );
-                      },
-                    ),
-                  ],
-                ),
+              child: Column(
+                children: [
+                  _SettingsNavTile(
+                    icon: themePreference.icon,
+                    iconColor: colors.actionBlue,
+                    title: 'Theme',
+                    subtitle: themePreference.label,
+                    onTap: () => _openThemeSheet(themePreference),
+                  ),
+                  const Divider(),
+                  _SettingsNavTile(
+                    icon: LucideIcons.palette,
+                    iconColor: colors.brandTeal,
+                    title: 'Color Presets',
+                    subtitle: colorPreset.label,
+                    onTap: () => _openColorPresetSheet(colorPreset),
+                  ),
+                  const Divider(),
+                  _SettingsNavTile(
+                    icon: LucideIcons.languages,
+                    iconColor: colors.actionBlue,
+                    title: 'App Language',
+                    subtitle:
+                        LocaleNotifier.supportedLanguages[locale
+                            .languageCode] ??
+                        locale.languageCode,
+                    onTap: () => _openLanguageSheet(locale.languageCode),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -676,9 +626,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     trailing: Text(
                       AppMeta.versionLabel,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: colors.textPrimary,
-                          ),
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -717,10 +667,8 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         text.toUpperCase(),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.8),
       ),
     );
   }
@@ -762,6 +710,59 @@ class _SettingsNavTile extends StatelessWidget {
         color: colors.textMuted,
       ),
       onTap: onTap,
+    );
+  }
+}
+
+class _ColorPresetBadge extends StatelessWidget {
+  const _ColorPresetBadge({required this.preset, required this.borderColor});
+
+  final AppColorPreset preset;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [preset.previewPrimary, preset.previewSecondary],
+        ),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: borderColor),
+      ),
+    );
+  }
+}
+
+class _LanguageCodeBadge extends StatelessWidget {
+  const _LanguageCodeBadge({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.cardSurface,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: colors.border),
+      ),
+      child: Text(
+        code.toUpperCase(),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: colors.actionBlue,
+        ),
+      ),
     );
   }
 }
@@ -832,42 +833,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
   }
 
   Future<void> _chooseUploadSource() async {
-    final source = await showAppBottomSheet<ImageSource>(
-      context: context,
-      builder: (pickerCtx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xs,
-            AppSpacing.xl,
-            AppSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SheetTitleHeader(
-                title: 'Upload Photo',
-                subtitle: 'Select a photo from Photos or take a new one',
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ListTile(
-                leading: const Icon(LucideIcons.image),
-                title: const Text('Photos'),
-                onTap: () => Navigator.pop(pickerCtx, ImageSource.gallery),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(LucideIcons.camera),
-                title: const Text('Camera'),
-                onTap: () => Navigator.pop(pickerCtx, ImageSource.camera),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final source = await showPhotoSourcePickerSheet(context);
     if (source != null) {
       await _pickImage(source);
     }
@@ -886,8 +852,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
       _avatarError = null;
     });
     try {
-      final updated =
-          await ref.read(settingsRepositoryProvider).removeAvatar();
+      final updated = await ref.read(settingsRepositoryProvider).removeAvatar();
       await ref.read(authProvider.notifier).updateCachedUser(updated);
     } on ApiException catch (e) {
       if (mounted) setState(() => _avatarError = e.message);
@@ -905,14 +870,15 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
       _formError = null;
     });
     try {
-      final updated =
-          await ref.read(settingsRepositoryProvider).updateProfile(
-                firstName: _firstController.text,
-                lastName: _lastController.text,
-                email: _emailController.text,
-                bio: _bioController.text,
-                avatarFile: _pickedAvatar,
-              );
+      final updated = await ref
+          .read(settingsRepositoryProvider)
+          .updateProfile(
+            firstName: _firstController.text,
+            lastName: _lastController.text,
+            email: _emailController.text,
+            bio: _bioController.text,
+            avatarFile: _pickedAvatar,
+          );
       await ref.read(authProvider.notifier).updateCachedUser(updated);
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -1007,8 +973,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: FilledButton.icon(
-                                    onPressed:
-                                        _isSaving ? null : _chooseUploadSource,
+                                    onPressed: _isSaving
+                                        ? null
+                                        : _chooseUploadSource,
                                     icon: const Icon(
                                       LucideIcons.upload,
                                       size: 16,
@@ -1025,9 +992,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           _avatarError!,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
+                          style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colors.error),
                         ),
                       ],
@@ -1044,9 +1009,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                           ),
                           child: Text(
                             _formError!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: colors.error),
                           ),
                         ),
@@ -1061,9 +1024,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                               textCapitalization: TextCapitalization.words,
                               validator: (v) =>
                                   ValidationRules.validateRequired(
-                                v,
-                                'First name',
-                              ),
+                                    v,
+                                    'First name',
+                                  ),
                               decoration: const InputDecoration(
                                 labelText: 'First name',
                               ),
@@ -1077,9 +1040,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                               textCapitalization: TextCapitalization.words,
                               validator: (v) =>
                                   ValidationRules.validateRequired(
-                                v,
-                                'Last name',
-                              ),
+                                    v,
+                                    'Last name',
+                                  ),
                               decoration: const InputDecoration(
                                 labelText: 'Last name',
                               ),
@@ -1130,8 +1093,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed:
-                          _isSaving ? null : () => Navigator.pop(context, false),
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.pop(context, false),
                       child: const Text('Cancel'),
                     ),
                   ),
